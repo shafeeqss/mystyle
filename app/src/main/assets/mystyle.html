@@ -52,7 +52,10 @@ header.hdr{position:sticky;top:0;z-index:40;background:rgba(7,7,10,.94);backdrop
 .photo-box img{width:100%;height:100%;object-fit:cover;display:block;animation:fadePic .25s ease}
 .photo-box .empty-ph{width:100%;height:100%;display:grid;place-items:center;color:var(--mut);font-size:15px;background:#0c0c10}
 .new-badge{position:absolute;top:10px;left:10px;z-index:6;display:inline-flex;align-items:center;gap:4px;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:900;letter-spacing:.9px;text-transform:uppercase;background:var(--nc,var(--new-def));color:var(--ni,#110d02);border:1px solid rgba(255,255,255,.45);box-shadow:0 4px 14px rgba(0,0,0,.55),0 0 14px rgba(212,175,55,.45);overflow:hidden}
-.new-badge::after{content:"";position:absolute;top:0;left:0;width:45%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:goldShine 2.8s infinite}
+.new-badge::after{content:"";position:absolute;top:0;left:0;width:45%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:goldShine 2.8s infinite;pointer-events:none}
+#prevNew,#lbNewBadge{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;overflow:hidden!important}
+#prevLike{position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+#prodModal .new-badge::after{display:none!important;animation:none!important;content:none!important}
 .off-badge{position:absolute;bottom:10px;left:10px;z-index:5;padding:5px 11px;border-radius:9px;font-size:13px;font-weight:800;background:rgba(10,10,13,.9);color:var(--gold-hi);border:1px solid var(--gold)}
 .oos-mask{position:absolute;inset:0;z-index:4;background:rgba(5,5,7,.64);display:grid;place-items:center;font-weight:900;letter-spacing:1.4px;color:#ff8994;text-transform:uppercase;font-size:16px}
 .like-btn{position:absolute;top:9px;right:9px;z-index:6;min-width:52px;min-height:52px;padding:5px 9px;border-radius:999px;border:1.8px solid var(--lc,var(--like-def));background:rgba(8,8,11,.84);backdrop-filter:blur(8px);color:var(--lc,var(--like-def));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;box-shadow:0 5px 16px rgba(0,0,0,.55);transition:transform .16s,background .2s,box-shadow .2s}
@@ -112,12 +115,12 @@ header.hdr{position:sticky;top:0;z-index:40;background:rgba(7,7,10,.94);backdrop
 .var-prev{width:84px;height:68px;border-radius:10px;object-fit:cover;border:1.5px solid var(--line);background:#060608}
 .modal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto}
 .mbox{width:100%;max-width:560px;max-height:94vh;overflow-y:auto;background:#131318;border:1.5px solid var(--gold);border-radius:20px;padding:18px;box-shadow:0 16px 48px rgba(0,0,0,.85)}
-#prodModal{padding:0;align-items:stretch;justify-content:stretch;background:#09090d}
-#prodModal .mbox{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;border:none;border-radius:0;padding:0;display:flex;flex-direction:column;background:#0b0b0f}
-#prodModal .mhead{position:sticky;top:0;z-index:10;background:#12110b;border-bottom:1.5px solid var(--gold);padding:14px 16px;margin:0}
+#prodModal{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:95;padding:0;margin:0;display:block;overflow:hidden;background:#0b0b0f;backdrop-filter:none;-webkit-backdrop-filter:none}
+#prodModal .mbox{position:relative;z-index:1;width:100%;max-width:none;height:100%;max-height:none;border:none;border-radius:0;padding:0;margin:0;display:flex;flex-direction:column;overflow:hidden;background:#0b0b0f;box-shadow:none}
+#prodModal .mhead{flex:0 0 auto;position:relative;z-index:2;background:#12110b;border-bottom:1.5px solid var(--gold);padding:calc(12px + env(safe-area-inset-top)) 16px 14px;margin:0}
 #prodModal .mhead h3{font-size:21px;font-weight:900}
-#prodModal .pm-body{flex:1;overflow-y:auto;padding:18px 16px 28px;max-width:760px;width:100%;margin:0 auto}
-#prodModal .pm-foot{position:sticky;bottom:0;z-index:10;display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#111116;border-top:1.5px solid var(--gold)}
+#prodModal .pm-body{flex:1 1 auto;min-height:0;position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 28px;max-width:760px;width:100%;margin:0 auto;background:#0b0b0f}
+#prodModal .pm-foot{flex:0 0 auto;position:relative;z-index:2;display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#111116;border-top:1.5px solid var(--gold)}
 #prodModal .pm-foot .btn{min-height:58px;font-size:18px;border-radius:14px}
 #prodModal .two{grid-template-columns:1fr;gap:4px}
 @media(min-width:680px){#prodModal .two{grid-template-columns:1fr 1fr;gap:14px}}
@@ -431,8 +434,8 @@ footer.ftr{margin-top:26px;border-top:1px solid var(--line);background:#09090d;p
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:14px;margin-top:8px;flex-wrap:wrap">
-          <span id="prevNew" class="new-badge" style="position:static">★ NEW</span>
-          <span id="prevLike" class="like-btn liked" style="position:static;min-width:52px;min-height:52px">♥</span>
+          <span id="prevNew" class="new-badge" style="position:relative;top:auto;left:auto;overflow:hidden">★ NEW</span>
+          <span id="prevLike" class="like-btn liked" style="position:relative;top:auto;right:auto;min-width:52px;min-height:52px;backdrop-filter:none">♥</span>
           <button type="button" class="btn btn-dark btn-sm" onclick="resetProdClrs()">Reset Gold</button>
         </div>
       </div>
@@ -508,7 +511,7 @@ footer.ftr{margin-top:26px;border-top:1px solid var(--line);background:#09090d;p
 
 <div id="lbModal" class="lb-modal hidden">
   <div class="lb-top">
-    <span id="lbNewBadge" class="new-badge hidden" style="position:static">★ NEW</span>
+    <span id="lbNewBadge" class="new-badge hidden" style="position:relative;top:auto;left:auto;overflow:hidden">★ NEW</span>
     <span id="lbColTag" style="color:var(--gold-hi);font-weight:700;font-size:13px"></span>
     <button id="lbClose" class="lb-close" aria-label="Close">✕</button>
   </div>
@@ -573,7 +576,7 @@ _nowTime=()=>new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-dig
 
 let _tT=null;
 function _toast(m){const el=$("toast");if(!el)return;el.textContent=m;el.classList.remove("hidden");clearTimeout(_tT);_tT=setTimeout(()=>el.classList.add("hidden"),2600)}
-window.closeM=id=>{const el=$(id);if(el)el.classList.add("hidden");if(id==="prodModal")document.body.style.overflow=""};
+window.closeM=id=>{const el=$(id);if(el)el.classList.add("hidden");if(id==="prodModal"){document.body.style.overflow="";document.documentElement.style.overflow=""}};
 
 let db=null,rtdb=null,_fbReady=false,_fbLoading=false,_fbResolved=false;
 const _LS_PROD_CACHE="mystyle_products_cache_v1",_LS_SET_CACHE="mystyle_settings_cache_v1";
@@ -964,7 +967,9 @@ function _openProdModal(id=null){
     $("btnDelProdIn").onclick=()=>{if(p)_delProduct(p.id,true)};
     const modal=$("prodModal");
     modal.classList.remove("hidden");
+    modal.scrollTop=0;
     document.body.style.overflow="hidden";
+    document.documentElement.style.overflow="hidden";
     const body=modal.querySelector(".pm-body");if(body)body.scrollTop=0;
   }catch(err){
     _toast("Form open error: "+(err&&err.message||"retry"));
