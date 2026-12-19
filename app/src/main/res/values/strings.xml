@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">My Style</string>
     <string name="brand_subtitle">Footwear Stock</string>
-    <string name="website_url">https://shafeeqss.fun/mystyle.html</string>
+    <string name="website_url">file:///android_asset/mystyle.html</string>
     <string name="loading_shop">Loading My Style…</string>
     <string name="offline_title">No Internet Connection</string>
     <string name="offline_message">Please check your internet connection and tap Retry to open My Style.</string>

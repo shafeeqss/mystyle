@@ -76,7 +76,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.R
 
-private const val TARGET_HOST = "shafeeqss.fun"
 private const val BACK_EXIT_WINDOW_MS = 2000L
 
 private val ObsidianBlack = Color(0xFF060608)
@@ -254,15 +253,12 @@ fun MyStyleWebViewScreen() {
                         ): Boolean {
                             val uri = request?.url ?: return false
                             val scheme = uri.scheme?.lowercase().orEmpty()
-                            val host = uri.host?.lowercase().orEmpty()
 
-                            if (scheme == "http" || scheme == "https") {
-                                return if (host == TARGET_HOST || host.endsWith(".$TARGET_HOST")) {
-                                    false
-                                } else {
-                                    openExternalUri(ctx, uri)
-                                    true
-                                }
+                            if (scheme == "file" && uri.path?.startsWith("/android_asset/") == true) {
+                                return false
+                            }
+                            if (scheme == "about" || scheme == "data" || scheme == "blob") {
+                                return false
                             }
 
                             openExternalUri(ctx, uri)
@@ -287,7 +283,8 @@ fun MyStyleWebViewScreen() {
                             request: WebResourceRequest?,
                             error: WebResourceError?,
                         ) {
-                            if (request?.isForMainFrame == true) {
+                            val failingUrl = request?.url?.toString().orEmpty()
+                            if (request?.isForMainFrame == true && failingUrl.startsWith("file:///android_asset/")) {
                                 hasError = true
                                 showSplash = false
                             }
