@@ -1,0 +1,6 @@
+{
+  "name": "MY STYLE",
+  "description": "Footwear Stock inventory manager for Ladies, Gents, and Kids footwear with User & Admin modes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
