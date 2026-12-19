@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
 <meta name="theme-color" content="#060608">
 <title>My Style Footwear</title>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <style>
 :root{
   --bg:#060608;--bg2:#0d0d12;--card:#131318;--card2:#1b1b23;
@@ -575,11 +572,12 @@ _fmtDate=k=>{if(!k)return"";const[y,m,d]=k.split("-").map(Number),ms=["Jan","Feb
 _nowTime=()=>new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true});
 
 let _tT=null;
-function _toast(m){const el=$("toast");el.textContent=m;el.classList.remove("hidden");clearTimeout(_tT);_tT=setTimeout(()=>el.classList.add("hidden"),2400)}
-window.closeM=id=>$(id).classList.add("hidden");
+function _toast(m){const el=$("toast");if(!el)return;el.textContent=m;el.classList.remove("hidden");clearTimeout(_tT);_tT=setTimeout(()=>el.classList.add("hidden"),2600)}
+window.closeM=id=>{const el=$(id);if(el)el.classList.add("hidden");if(id==="prodModal")document.body.style.overflow=""};
 
-firebase.initializeApp(_CFG);
-const db=firebase.firestore(),rtdb=firebase.database();
+let db=null,rtdb=null,_fbReady=false,_fbLoading=false,_fbResolved=false;
+const _LS_PROD_CACHE="mystyle_products_cache_v1",_LS_SET_CACHE="mystyle_settings_cache_v1";
+const _withTimeout=(p,ms=6000)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);
 
 const st={
   products:[],likes:{},myLikes:new Set(),
@@ -589,6 +587,10 @@ const st={
   hDate:_today(),hData:{cash:{500:0,200:0,100:0,50:0,20:0,10:0,coin:0,other:0},expenses:[],salesmen:[]},hSaved:[],hDirty:false,
   lbProd:null,lbVarIdx:0,editVars:[{name:"",hex:"#111111",image:""},{name:"",hex:"#8b5a2b",image:""},{name:"",hex:"#1f3a60",image:""}]
 };
+try{const cp=JSON.parse(localStorage.getItem(_LS_PROD_CACHE)||"null");if(Array.isArray(cp))st.products=cp}catch{}
+try{const cs=JSON.parse(localStorage.getItem(_LS_SET_CACHE)||"null");if(cs&&typeof cs==="object")st.settings={...st.settings,...cs}}catch{}
+const _saveProdCache=()=>{try{localStorage.setItem(_LS_PROD_CACHE,JSON.stringify(st.products))}catch{}};
+const _saveSetCache=()=>{try{localStorage.setItem(_LS_SET_CACHE,JSON.stringify(st.settings))}catch{}};
 
 try{JSON.parse(localStorage.getItem(_LS_LIKE)||"[]").forEach(id=>st.myLikes.add(id))}catch{}
 const _saveMyLikes=()=>{try{localStorage.setItem(_LS_LIKE,JSON.stringify([...st.myLikes]))}catch{}},
@@ -766,11 +768,11 @@ async function _toggleLike(id,btn){
   if(btn)btn.classList.add("pop");
   st.likes[id]=Math.max(0,_num(st.likes[id])+delta);
   _renderProducts();
+  if(!rtdb)return;
   try{
-    await rtdb.ref("likes/"+id).transaction(cur=>Math.max(0,_num(cur)+delta));
+    await _withTimeout(rtdb.ref("likes/"+id).transaction(cur=>Math.max(0,_num(cur)+delta)),5000);
   }catch{
-    if(had)st.myLikes.add(id);else st.myLikes.delete(id);
-    _saveMyLikes();_toast("Like sync nahi hua");
+    _toast("Like local saved (internet check karo)");
   }
 }
 
@@ -842,11 +844,13 @@ $("btnSaveSettings").onclick=async()=>{
     logoUrl:_safeImg($("setLogoUrl").value.trim()),
     updatedAt:Date.now()
   };
+  st.settings={...st.settings,...obj};_saveSetCache();_applySettings();
+  if(!rtdb){_toast("Settings local save hui (internet off)");return}
   try{
-    await rtdb.ref("settings/shop").set(obj);
-    db.collection("settings").doc("shop").set(obj,{merge:true}).catch(()=>{});
+    await _withTimeout(rtdb.ref("settings/shop").set(obj),6000);
+    if(db)db.collection("settings").doc("shop").set(obj,{merge:true}).catch(()=>{});
     _toast("Settings Save Ho Gayi ✓");
-  }catch{ _toast("Save fail! Firebase rules check karo") }
+  }catch{ _toast("Save fail! Firebase rules ya net check karo") }
 };
 
 /* Product Add/Edit Modal */
@@ -929,46 +933,57 @@ window.upVarImg=async(i,inp)=>{
 };
 
 function _openProdModal(id=null){
-  const p=id?st.products.find(x=>x.id===id):null;
-  $("pmTitle").textContent=p?"✏️ Edit Product":"➕ Add New Product";
-  $("pId").value=p?p.id:"";
-  $("pName").value=p?p.name||"":"";
-  $("pBrand").value=p?p.brand||"":"My Style";
-  $("pArt").value=p?p.article||"":"";
-  $("pCol").value=p?p.colour||"":"";
-  $("pCat").value=p&&["Ladies","Gents","Kids"].includes(p.category)?p.category:"Ladies";
-  $("pType").value=p&&["Chappal","Sandal","Shoe","Crocs","Multibrand"].includes(p.type)?p.type:"Chappal";
-  $("pPrice").value=p?_num(p.price):"";
-  $("pMrp").value=p&&_num(p.mrp)?_num(p.mrp):"";
-  $("pStock").value=p&&p.inStock===false?"0":"1";
-  $("pIsNew").checked=p?!!p.isNew:true;
-  $("pSizes").value=p?_pSizes(p).join(","):"6,7,8,9,10";_syncQSz();
-  $("pDesc").value=p?p.description||"":"";
-  $("pLikeClr").value=_hexOk(p?.likeColor,st.settings.likeColor||_DEF_GOLD);
-  $("pNewClr").value=_hexOk(p?.newBadgeColor,st.settings.newBadgeColor||_DEF_GOLD);
-  _syncProdClrPrev();
-  _mainImgData=p?_safeImg(p.image):"";
-  $("pImgPrev").src=_mainImgData;
-  $("pImgUrl").value=/^https?:\/\//i.test(_mainImgData)?_mainImgData:"";
-  $("pImgFile").value="";
-  const ex=Array.isArray(p?.variants)?p.variants:[];
-  st.editVars=[0,1,2].map(i=>({name:ex[i]?.name||"",hex:_hexOk(ex[i]?.hex,["#111111","#8b5a2b","#1f3a60"][i]),image:_safeImg(ex[i]?.image||"")}));
-  _renderVarInputs();
-  $("btnDelProdIn").classList.toggle("hidden",!p);
-  $("btnDelProdIn").onclick=()=>{if(p)_delProduct(p.id,true)};
-  $("prodModal").classList.remove("hidden");
+  try{
+    const p=id?st.products.find(x=>x.id===id):null;
+    $("pmTitle").textContent=p?"✏️ Edit Product":"➕ Add New Product";
+    $("pId").value=p?p.id:"";
+    $("pName").value=p?p.name||"":"";
+    $("pBrand").value=p?p.brand||"":"My Style";
+    $("pArt").value=p?p.article||"":"";
+    $("pCol").value=p?p.colour||"":"";
+    $("pCat").value=p&&["Ladies","Gents","Kids"].includes(p.category)?p.category:"Ladies";
+    $("pType").value=p&&["Chappal","Sandal","Shoe","Crocs","Multibrand"].includes(p.type)?p.type:"Chappal";
+    $("pPrice").value=p?_num(p.price):"";
+    $("pMrp").value=p&&_num(p.mrp)?_num(p.mrp):"";
+    $("pStock").value=p&&p.inStock===false?"0":"1";
+    $("pIsNew").checked=p?!!p.isNew:true;
+    $("pSizes").value=p?_pSizes(p).join(","):"6,7,8,9,10";_syncQSz();
+    $("pDesc").value=p?p.description||"":"";
+    $("pLikeClr").value=_hexOk(p&&p.likeColor,st.settings.likeColor||_DEF_GOLD);
+    $("pNewClr").value=_hexOk(p&&p.newBadgeColor,st.settings.newBadgeColor||_DEF_GOLD);
+    _syncProdClrPrev();
+    _mainImgData=p?_safeImg(p.image):"";
+    $("pImgPrev").src=_mainImgData;
+    $("pImgUrl").value=/^https?:\/\//i.test(_mainImgData)?_mainImgData:"";
+    $("pImgFile").value="";
+    const ex=p&&Array.isArray(p.variants)?p.variants:[];
+    st.editVars=[0,1,2].map(i=>({name:(ex[i]&&ex[i].name)||"",hex:_hexOk(ex[i]&&ex[i].hex,["#111111","#8b5a2b","#1f3a60"][i]),image:_safeImg((ex[i]&&ex[i].image)||"")}));
+    _renderVarInputs();
+    const saveBtn=$("btnSaveProd");if(saveBtn){saveBtn.disabled=false;saveBtn.textContent="💾 Save Product"}
+    $("btnDelProdIn").classList.toggle("hidden",!p);
+    $("btnDelProdIn").onclick=()=>{if(p)_delProduct(p.id,true)};
+    const modal=$("prodModal");
+    modal.classList.remove("hidden");
+    document.body.style.overflow="hidden";
+    const body=modal.querySelector(".pm-body");if(body)body.scrollTop=0;
+  }catch(err){
+    _toast("Form open error: "+(err&&err.message||"retry"));
+  }
 }
-$("btnAddProd").onclick=()=>_openProdModal(null);
+window.openProdModal=_openProdModal;
+$("btnAddProd").onclick=e=>{if(e)e.preventDefault();_openProdModal(null)};
 
 $("btnSaveProd").onclick=async()=>{
   const nm=$("pName").value.trim(),pr=_num($("pPrice").value);
   if(!nm||pr<=0){_toast("Naam aur daam daalo");return}
-  const id=$("pId").value||rtdb.ref("products").push().key;
+  const btn=$("btnSaveProd");
+  btn.disabled=true;btn.textContent="Saving...";
+  const id=$("pId").value||(rtdb?rtdb.ref("products").push().key:"p_"+Date.now());
   const cleanVars=st.editVars.filter(v=>v.name.trim()||v.image).map(v=>({name:v.name.trim()||"Colour",hex:_hexOk(v.hex,"#111111"),image:_safeImg(v.image||_mainImgData)}));
-  const mainImg=_mainImgData||cleanVars[0]?.image||"";
+  const mainImg=_mainImgData||(cleanVars[0]&&cleanVars[0].image)||"";
   const obj={
     name:nm,brand:$("pBrand").value.trim(),article:$("pArt").value.trim(),
-    colour:$("pCol").value.trim()||cleanVars[0]?.name||"",
+    colour:$("pCol").value.trim()||(cleanVars[0]&&cleanVars[0].name)||"",
     category:$("pCat").value,type:$("pType").value,
     price:pr,mrp:_num($("pMrp").value),inStock:$("pStock").value==="1",
     isNew:$("pIsNew").checked,
@@ -980,15 +995,28 @@ $("btnSaveProd").onclick=async()=>{
   const old=st.products.find(x=>x.id===id);
   obj.createdAt=old?_num(old.createdAt)||Date.now():Date.now();
   try{
-    await rtdb.ref("products/"+id).set(obj);
+    if(!rtdb)throw new Error("no_firebase");
+    await _withTimeout(rtdb.ref("products/"+id).set(obj),8000);
+    const idx=st.products.findIndex(x=>x.id===id);
+    if(idx>=0)st.products[idx]={id,...obj};else st.products.push({id,...obj});
+    _saveProdCache();_renderProducts();
     closeM("prodModal");_toast("Product Saved ✓");
-  }catch{_toast("Save fail! Firebase rules check karo")}
+  }catch{
+    const idx=st.products.findIndex(x=>x.id===id);
+    if(idx>=0)st.products[idx]={id,...obj};else st.products.push({id,...obj});
+    _saveProdCache();_renderProducts();
+    _toast("Firebase sync fail — local dikh raha hai, net/rules check karo");
+    closeM("prodModal");
+  }finally{
+    btn.disabled=false;btn.textContent="💾 Save Product";
+  }
 };
 
 async function _delProduct(id,fromM=false){
   if(!confirm("pakka delete karna hai?"))return;
+  if(!rtdb){st.products=st.products.filter(x=>x.id!==id);_saveProdCache();_renderProducts();if(fromM)closeM("prodModal");_toast("Local removed");return}
   try{
-    await rtdb.ref("products/"+id).remove();
+    await _withTimeout(rtdb.ref("products/"+id).remove(),6000);
     if(fromM)closeM("prodModal");
     _toast("Product Deleted");
   }catch{_toast("Delete fail")}
@@ -1063,23 +1091,21 @@ $("btnSaveSalE").onclick=()=>{const i=+$("saIdx").value;st.hData.salesmen[i]={na
 window.delSal=i=>{st.hData.salesmen.splice(i,1);_markDirty(true);_renderHisaab()};
 
 async function _loadHisaab(dk){
+  if(!rtdb){_markDirty(false);_renderHisaab();return}
   try{
-    const sn=await rtdb.ref("hisaab/"+dk).once("value"),v=sn.val();
+    const sn=await _withTimeout(rtdb.ref("hisaab/"+dk).once("value"),6000),v=sn.val();
     st.hData=v?{cash:{500:0,200:0,100:0,50:0,20:0,10:0,coin:0,other:0,...(v.cash||{})},expenses:Array.isArray(v.expenses)?v.expenses:[],salesmen:Array.isArray(v.salesmen)?v.salesmen:[]}:{cash:{500:0,200:0,100:0,50:0,20:0,10:0,coin:0,other:0},expenses:[],salesmen:[]};
     _markDirty(false);_renderHisaab();
-  }catch{_toast("Hisaab load fail")}
+  }catch{_renderHisaab();_toast("Hisaab load fail")}
 }
 $("btnSaveHisaab").onclick=async()=>{
+  if(!rtdb){_toast("Internet off — Firebase connect nahi hai");return}
   const{tc,te}=_hTotals();
   try{
-    await rtdb.ref("hisaab/"+st.hDate).set({date:st.hDate,cash:st.hData.cash,totalCash:tc,expenses:st.hData.expenses,totalExpense:te,salesmen:st.hData.salesmen,updatedAt:Date.now()});
+    await _withTimeout(rtdb.ref("hisaab/"+st.hDate).set({date:st.hDate,cash:st.hData.cash,totalCash:tc,expenses:st.hData.expenses,totalExpense:te,salesmen:st.hData.salesmen,updatedAt:Date.now()}),6000);
     _markDirty(false);_toast("Hisaab Saved ✓");
   }catch{_toast("Save fail! Firebase rules check karo")}
 };
-rtdb.ref("hisaab").on("value",sn=>{
-  const ks=Object.keys(sn.val()||{}).sort().reverse().slice(0,12);
-  $("hSavedDates").innerHTML=ks.map(k=>`<button class="chip${k===st.hDate?" active":""}" onclick="jumpHDate('${k}')">${_fmtDate(k)}</button>`).join("");
-});
 window.jumpHDate=k=>{st.hDate=k;$("hDate").value=k;_loadHisaab(k)};
 
 function _drawMsLogoCanvas(cx,x,y,r){
@@ -1157,13 +1183,15 @@ $("btnSaveBill").onclick=async()=>{
   const tot=_num($("bTotal").value),adv=_num($("bAdv").value),nm=$("bCust").value.trim();
   if(!nm||tot<=0){_toast("Customer aur total daalo");return}
   const bill={customer:nm,phone:_cPhone($("bPhone").value),item:$("bItem").value.trim()||"Footwear",meta:$("bMeta").value.trim(),total:tot,paid:adv,balance:Math.max(0,tot-adv),date:_today(),createdAt:Date.now()};
+  if(!db){_toast("Internet off — bill save nahi hua");return}
   try{
-    const ref=await db.collection("bills").add(bill);
+    const ref=await _withTimeout(db.collection("bills").add(bill),6000);
     bill.id=ref.id;_openInv(bill);$("bCust").value="";$("bPhone").value="";$("bItem").value="";$("bMeta").value="";$("bTotal").value="0";$("bAdv").value="0";_updBillBal();_toast("Bill Saved ✓");
   }catch{_toast("Bill save fail")}
 };
 async function _loadBills(){
-  try{const sn=await db.collection("bills").orderBy("createdAt","desc").limit(80).get();st.bills=sn.docs.map(d=>({id:d.id,...d.data()}));_renderBills()}catch{}
+  if(!db){_renderBills();return}
+  try{const sn=await _withTimeout(db.collection("bills").orderBy("createdAt","desc").limit(80).get(),6000);st.bills=sn.docs.map(d=>({id:d.id,...d.data()}));_renderBills()}catch{_renderBills()}
 }
 function _renderBills(){
   const q=($("bSearch").value||"").toLowerCase(),f=$("bFilter").value;
@@ -1183,9 +1211,10 @@ $("bSearch").oninput=_renderBills;$("bFilter").onchange=_renderBills;
 window.viewBill=id=>{const b=st.bills.find(x=>x.id===id);if(b)_openInv(b)};
 window.openBal=id=>{const b=st.bills.find(x=>x.id===id);if(!b)return;$("blId").value=id;$("blTot").value=_inr(b.total);$("blPaid").value=_num(b.paid);$("balModal").classList.remove("hidden")};
 $("btnSaveBal").onclick=async()=>{
+  if(!db){_toast("Internet off");return}
   const id=$("blId").value,b=st.bills.find(x=>x.id===id);if(!b)return;
   const paid=_num($("blPaid").value),bal=Math.max(0,_num(b.total)-paid);
-  try{await db.collection("bills").doc(id).update({paid,balance:bal});closeM("balModal");_loadBills();_toast("Balance Updated ✓")}catch{_toast("Update fail")}
+  try{await _withTimeout(db.collection("bills").doc(id).update({paid,balance:bal}),6000);closeM("balModal");_loadBills();_toast("Balance Updated ✓")}catch{_toast("Update fail")}
 };
 function _openInv(b){
   st.curInv=b;
@@ -1222,31 +1251,93 @@ $("btnInvPng").onclick=()=>{
   cv.toBlob(bl=>{if(bl)_dlBlob(bl,`invoice-${Date.now()}.png`);_toast("Invoice PNG Downloaded ✓")},"image/png");
 };
 
-/* Live Firebase Sync (Preserves all existing data & one-time Firestore->RTDB migration) */
-rtdb.ref("settings/shop").on("value",sn=>{
-  const v=sn.val();
-  if(v){st.settings={...st.settings,...v};_applySettings()}
-  else db.collection("settings").doc("shop").get().then(d=>{if(d.exists){st.settings={...st.settings,...d.data()}};_applySettings()}).catch(()=>_applySettings());
-});
-rtdb.ref("likes").on("value",sn=>{
-  st.likes=sn.val()||{};_renderProducts();if(st.admin&&!$("likedBoard").classList.contains("hidden"))_renderLikedBoard();
-});
-rtdb.ref("products").on("value",async sn=>{
-  const val=sn.val();
-  if(val){st.products=Object.entries(val).map(([id,p])=>({id,...p}));_renderProducts();if(st.admin&&!$("likedBoard").classList.contains("hidden"))_renderLikedBoard();return}
+/* Non-blocking Firebase loader + isolated init so UI & Add Product work instantly (<= 2s max) */
+function _loadScript(src,ms=4500){
+  return new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    let done=false;
+    const t=setTimeout(()=>{if(!done){done=true;rej(new Error("script_timeout"))}},ms);
+    s.src=src;s.async=true;
+    s.onload=()=>{if(!done){done=true;clearTimeout(t);res()}};
+    s.onerror=()=>{if(!done){done=true;clearTimeout(t);rej(new Error("script_err"))}};
+    document.head.appendChild(s);
+  });
+}
+function _bindFirebaseListeners(){
+  if(!rtdb)return;
   try{
-    const mg=await rtdb.ref("meta/productsMigratedFromFirestore").once("value");
-    if(!mg.val()){
-      const fsn=await db.collection("products").get();
-      if(!fsn.empty){
-        const batch={};fsn.forEach(d=>batch[d.id]=d.data());
-        await rtdb.ref("products").set(batch);
+    rtdb.ref("hisaab").on("value",sn=>{
+      const ks=Object.keys(sn.val()||{}).sort().reverse().slice(0,12);
+      $("hSavedDates").innerHTML=ks.map(k=>`<button class="chip${k===st.hDate?" active":""}" onclick="jumpHDate('${k}')">${_fmtDate(k)}</button>`).join("");
+    },()=>{});
+  }catch{}
+  try{
+    rtdb.ref("settings/shop").on("value",sn=>{
+      const v=sn.val();
+      if(v){st.settings={...st.settings,...v};_saveSetCache();_applySettings()}
+      else if(db)db.collection("settings").doc("shop").get().then(d=>{if(d.exists){st.settings={...st.settings,...d.data()};_saveSetCache()}_applySettings()}).catch(()=>_applySettings());
+    },()=>{});
+  }catch{}
+  try{
+    rtdb.ref("likes").on("value",sn=>{
+      st.likes=sn.val()||{};_renderProducts();if(st.admin&&!$("likedBoard").classList.contains("hidden"))_renderLikedBoard();
+    },()=>{});
+  }catch{}
+  try{
+    rtdb.ref("products").on("value",async sn=>{
+      _fbResolved=true;
+      const val=sn.val();
+      if(val){
+        st.products=Object.entries(val).map(([id,p])=>({id,...p}));
+        _saveProdCache();_renderProducts();
+        if(st.admin&&!$("likedBoard").classList.contains("hidden"))_renderLikedBoard();
+        return;
       }
-      await rtdb.ref("meta/productsMigratedFromFirestore").set(true);
-    }else{st.products=[];_renderProducts()}
-  }catch{st.products=[];_renderProducts()}
-});
+      if(!db){st.products=[];_renderProducts();return}
+      try{
+        const mg=await _withTimeout(rtdb.ref("meta/productsMigratedFromFirestore").once("value"),4000);
+        if(!mg.val()){
+          const fsn=await _withTimeout(db.collection("products").get(),4000);
+          if(!fsn.empty){
+            const batch={};fsn.forEach(d=>batch[d.id]=d.data());
+            await rtdb.ref("products").set(batch);
+          }
+          await rtdb.ref("meta/productsMigratedFromFirestore").set(true);
+        }else{st.products=[];_renderProducts()}
+      }catch{_renderProducts()}
+    },()=>{_fbResolved=true;_renderProducts();$("syncDot").textContent="● Offline"});
+  }catch{_fbResolved=true;_renderProducts()}
+}
+async function _initFirebase(){
+  if(_fbReady||_fbLoading)return;
+  _fbLoading=true;
+  try{
+    if(typeof firebase==="undefined"){
+      await _loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js");
+      await Promise.allSettled([
+        _loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"),
+        _loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js")
+      ]);
+    }
+    if(typeof firebase!=="undefined"){
+      try{if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(_CFG)}catch{}
+      try{rtdb=firebase.database()}catch{rtdb=null}
+      try{db=firebase.firestore()}catch{db=null}
+      _fbReady=!!(rtdb||db);
+      if(rtdb){$("syncDot").textContent="● Live";_bindFirebaseListeners()}
+      else{$("syncDot").textContent="● Offline"}
+    }
+  }catch{
+    $("syncDot").textContent="● Offline";
+  }finally{
+    _fbLoading=false;_fbResolved=true;_renderProducts();
+  }
+}
+
+/* Render UI IMMEDIATELY without waiting for Firebase (0ms startup, max 1.8s status guard) */
 _applySettings();
+setTimeout(()=>{if(!_fbResolved){$("syncDot").textContent="● Local Ready";_renderProducts()}},1800);
+_initFirebase();
 })();
 </script>
 </body>

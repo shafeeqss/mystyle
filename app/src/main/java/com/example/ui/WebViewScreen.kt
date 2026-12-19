@@ -52,12 +52,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -98,6 +100,12 @@ fun MyStyleWebViewScreen() {
     var showSplash by remember { mutableStateOf(true) }
     var hasError by remember { mutableStateOf(false) }
     var lastBackPressMs by remember { mutableLongStateOf(0L) }
+    var retryCount by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(retryCount) {
+        delay(1800L)
+        showSplash = false
+    }
 
     val singlePhotoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -294,7 +302,7 @@ fun MyStyleWebViewScreen() {
                     webChromeClient = object : WebChromeClient() {
                         override fun onProgressChanged(view: WebView?, newProgress: Int) {
                             progress = newProgress
-                            if (newProgress >= 85 && !hasError) {
+                            if (newProgress >= 60 && !hasError) {
                                 showSplash = false
                             }
                         }
@@ -366,6 +374,7 @@ fun MyStyleWebViewScreen() {
                 onRetry = {
                     hasError = false
                     showSplash = true
+                    retryCount += 1
                     webViewRef?.loadUrl(startUrl)
                 },
             )
