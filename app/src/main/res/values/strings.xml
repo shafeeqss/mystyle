@@ -1,6 +1,17 @@
 <resources>
-    <string name="app_name">MY STYLE</string>
+    <string name="app_name">My Style</string>
     <string name="brand_subtitle">Footwear Stock</string>
+    <string name="website_url">https://shafeeqss.fun/mystyle.html</string>
+    <string name="loading_shop">Loading My Style…</string>
+    <string name="offline_title">No Internet Connection</string>
+    <string name="offline_message">Please check your internet connection and tap Retry to open My Style.</string>
+    <string name="retry_button">Retry</string>
+    <string name="press_back_again">Press back again to exit</string>
+    <string name="download_started">Download started</string>
+    <string name="photo_saved">Saved to Downloads</string>
+    <string name="download_failed">Could not save file</string>
+    <string name="app_logo_desc">My Style logo</string>
+    <string name="no_external_app">No app found to open this link</string>
     <string name="search_placeholder">Search Article No. or Brand…</string>
     <string name="clear_search">Clear search</string>
     <string name="admin_login">Admin Login</string>

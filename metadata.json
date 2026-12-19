@@ -1,6 +1,6 @@
 {
-  "name": "MY STYLE",
-  "description": "Footwear Stock inventory manager for Ladies, Gents, and Kids footwear with User & Admin modes.",
+  "name": "My Style",
+  "description": "Full-screen Android app for My Style Footwear (https://shafeeqss.fun/mystyle.html) with photo upload and back navigation.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "MY STYLE"
+rootProject.name = "My Style"
 
 include(":app")
