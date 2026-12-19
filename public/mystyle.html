@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<meta name="theme-color" content="#060608">
+<title>My Style Footwear</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<style>
+:root{
+  --bg:#060608;--bg2:#0d0d12;--card:#131318;--card2:#1b1b23;
+  --gold:#d4af37;--gold-hi:#f7e38c;--gold-lo:#9a7114;
+  --ggrad:linear-gradient(135deg,#f7e38c 0%,#d4af37 48%,#9a7114 100%);
+  --txt:#f6f0e1;--mut:#a79d86;--line:rgba(212,175,55,.28);--line-hi:rgba(212,175,55,.72);
+  --like-def:#d4af37;--new-def:#d4af37;
+  --ok:#19c37d;--err:#ff5c6c;--wa:#1fae53;--r:16px
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:radial-gradient(circle at top,#1a1508 0%,#060608 42%,#050507 100%);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none;user-drag:none}
+button,a{font-family:inherit}
+.hidden{display:none!important}
+.offer-bar{background:var(--ggrad);color:#110d02;text-align:center;font-size:12.5px;font-weight:800;letter-spacing:.35px;padding:8px 12px}
+header.hdr{position:sticky;top:0;z-index:40;background:rgba(7,7,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 14px}
+.hdr-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hdr-title{min-width:0}
+.shop-name{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:800;letter-spacing:.6px;background:var(--ggrad);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-sub{margin:2px 0 0;font-size:11px;color:var(--mut);letter-spacing:.6px;text-transform:uppercase}
+.brand-logo{position:relative;flex:0 0 58px;width:58px;height:58px;border-radius:50%;background:#040405;border:2px solid var(--gold);box-shadow:0 0 0 2px rgba(212,175,55,.18),0 6px 18px rgba(0,0,0,.65);display:grid;place-items:center;overflow:hidden;text-decoration:none;touch-action:manipulation;cursor:pointer;transition:transform .2s}
+.brand-logo svg,.brand-logo img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+.brand-logo.holding{box-shadow:0 0 0 4px rgba(247,227,140,.45),0 0 22px rgba(212,175,55,.75)}
+.brand-logo.shake{animation:logoShake .45s ease}
+@keyframes logoShake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-6px) rotate(-8deg)}40%{transform:translateX(6px) rotate(8deg)}60%{transform:translateX(-4px) rotate(-5deg)}80%{transform:translateX(4px) rotate(5deg)}}
+@keyframes goldShine{0%{transform:translateX(-140%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes heartPop{0%{transform:scale(1)}45%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes fadePic{from{opacity:.35;transform:scale(.99)}to{opacity:1;transform:scale(1)}}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 12px 36px}
+.search-wrap{position:relative;margin-bottom:10px}
+.search-wrap input{width:100%;padding:12px 14px 12px 40px;border-radius:14px;border:1px solid var(--line);background:#101015;color:var(--txt);font-size:14px;outline:none}
+.search-wrap input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.15)}
+.search-wrap .ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.85}
+.tabs,.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.tab,.chip{flex:0 0 auto;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#121217;color:var(--txt);font-size:13px;font-weight:700;cursor:pointer;transition:.18s}
+.chip{min-height:36px;padding:6px 13px;font-size:12px;color:var(--mut)}
+.tab.active,.chip.active{background:var(--ggrad);color:#120d02;border-color:transparent;box-shadow:0 4px 14px rgba(212,175,55,.28)}
+.status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 12px;font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:14px}
+.card{background:linear-gradient(180deg,#17171e 0%,#101015 100%);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.48);display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--line-hi)}
+.photo-box{position:relative;aspect-ratio:4/3;background:#0a0a0d;overflow:hidden;cursor:pointer}
+.photo-box img{width:100%;height:100%;object-fit:cover;display:block;animation:fadePic .25s ease}
+.photo-box .empty-ph{width:100%;height:100%;display:grid;place-items:center;color:var(--mut);font-size:13px;background:#0c0c10}
+.new-badge{position:absolute;top:10px;left:10px;z-index:6;display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.9px;text-transform:uppercase;background:var(--nc,var(--new-def));color:var(--ni,#110d02);border:1px solid rgba(255,255,255,.45);box-shadow:0 4px 14px rgba(0,0,0,.55),0 0 14px rgba(212,175,55,.45);overflow:hidden}
+.new-badge::after{content:"";position:absolute;top:0;left:0;width:45%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:goldShine 2.8s infinite}
+.off-badge{position:absolute;bottom:10px;left:10px;z-index:5;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;background:rgba(10,10,13,.88);color:var(--gold-hi);border:1px solid var(--gold)}
+.oos-mask{position:absolute;inset:0;z-index:4;background:rgba(5,5,7,.64);display:grid;place-items:center;font-weight:900;letter-spacing:1.4px;color:#ff8994;text-transform:uppercase;font-size:14px}
+.like-btn{position:absolute;top:9px;right:9px;z-index:6;min-width:48px;min-height:48px;padding:4px 8px;border-radius:999px;border:1.8px solid var(--lc,var(--like-def));background:rgba(8,8,11,.84);backdrop-filter:blur(8px);color:var(--lc,var(--like-def));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;box-shadow:0 5px 16px rgba(0,0,0,.55);transition:transform .16s,background .2s,box-shadow .2s}
+.like-btn svg{width:19px;height:19px;display:block}
+.like-btn .cnt{font-size:10px;font-weight:800;line-height:1}
+.like-btn.liked{background:var(--lc,var(--like-def));color:var(--li,#110d02);border-color:rgba(255,255,255,.65);box-shadow:0 0 18px rgba(212,175,55,.55),0 6px 16px rgba(0,0,0,.5)}
+.like-btn.pop svg{animation:heartPop .35s ease}
+.card-body{padding:12px 13px 13px;display:flex;flex-direction:column;gap:8px;flex:1}
+.meta-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--gold-hi);text-transform:uppercase;letter-spacing:.55px}
+.p-name{margin:0;font-size:16px;font-weight:800;color:var(--txt);line-height:1.25}
+.p-desc{margin:0;font-size:12.5px;color:var(--mut);line-height:1.38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.swatches{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.sw-lbl{font-size:11px;color:var(--mut);margin-left:2px}
+.sw-dot{position:relative;min-width:32px;min-height:32px;padding:4px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);background:transparent;display:grid;place-items:center;cursor:pointer;transition:.16s}
+.sw-dot span{width:20px;height:20px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.35)}
+.sw-dot.active{border-color:var(--gold-hi);box-shadow:0 0 10px rgba(212,175,55,.55)}
+.sizes-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sz-btn{min-width:38px;min-height:36px;padding:4px 9px;border-radius:10px;border:1px solid var(--line);background:#0f0f14;color:var(--txt);font-size:12px;font-weight:700;cursor:pointer;transition:.16s}
+.sz-btn.active{background:var(--ggrad);color:#110d02;border-color:transparent;box-shadow:0 3px 10px rgba(212,175,55,.4);transform:translateY(-1px)}
+.sel-note{font-size:11px;color:var(--gold-hi);font-weight:600}
+.price-row{display:flex;align-items:baseline;gap:8px;margin-top:auto;padding-top:2px}
+.price{font-size:21px;font-weight:900;background:var(--ggrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mrp{font-size:13px;color:#827b6c;text-decoration:line-through}
+.stock-pill{margin-left:auto;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;border:1px solid}
+.stock-pill.in{color:#6af0b2;border-color:rgba(25,195,125,.45);background:rgba(25,195,125,.1)}
+.stock-pill.out{color:#ff8994;border-color:rgba(255,92,108,.45);background:rgba(255,92,108,.1)}
+.acts{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin-top:4px}
+.btn{min-height:44px;border:none;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:.16s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--ggrad);color:#110d02;box-shadow:0 4px 14px rgba(212,175,55,.26)}
+.btn-dark{background:#181820;color:var(--txt);border:1px solid var(--line)}
+.btn-wa{background:linear-gradient(135deg,#25d366,#169946);color:#06140b}
+.btn-call{background:#17171f;color:var(--gold-hi);border:1px solid var(--gold)}
+.btn-red{background:rgba(255,92,108,.16);color:#ff8994;border:1px solid rgba(255,92,108,.48)}
+.btn-sm{min-height:36px;padding:6px 10px;font-size:12px;border-radius:10px}
+.btn:disabled,.btn.dis{opacity:.45;pointer-events:none;filter:grayscale(.6)}
+.adm-row{display:flex;gap:6px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
+.adm-panel{background:linear-gradient(180deg,#15130c 0%,#0f0f14 100%);border:1px solid var(--gold);border-radius:18px;padding:12px;margin-bottom:14px;box-shadow:0 8px 26px rgba(0,0,0,.55)}
+.adm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.adm-title{margin:0;font-size:15px;font-weight:900;color:var(--gold-hi)}
+.adm-bar{display:flex;flex-wrap:wrap;gap:7px}
+.sec-card{background:#121218;border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:12px}
+.sec-card h3{margin:0 0 10px;font-size:15px;color:var(--gold-hi);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+.fld label{font-size:11.5px;font-weight:700;color:var(--mut)}
+.fld input,.fld select,.fld textarea{width:100%;min-height:42px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:#0c0c10;color:var(--txt);font-size:13.5px;outline:none}
+.fld textarea{min-height:68px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--gold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.clr-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#0c0c10;border:1px solid var(--line);border-radius:12px;padding:8px}
+.clr-box input[type=color]{width:44px;height:38px;padding:2px;border:none;border-radius:8px;background:transparent;cursor:pointer}
+.pchip{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);cursor:pointer}
+.var-card{background:#0c0c11;border:1px solid var(--line);border-radius:13px;padding:10px;margin-bottom:8px}
+.var-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:12px;font-weight:800;color:var(--gold-hi)}
+.var-prev{width:64px;height:52px;border-radius:9px;object-fit:cover;border:1px solid var(--line);background:#060608}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto}
+.mbox{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:#131318;border:1px solid var(--gold);border-radius:20px;padding:16px;box-shadow:0 16px 48px rgba(0,0,0,.8)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.mhead h3{margin:0;color:var(--gold-hi);font-size:17px}
+.xbtn{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:#1b1b23;color:var(--txt);font-size:18px;font-weight:800;cursor:pointer}
+.lb-modal{position:fixed;inset:0;z-index:110;background:rgba(3,3,5,.96);display:flex;flex-direction:column;justify-content:space-between;padding:12px}
+.lb-top{display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:5}
+.lb-stage{flex:1;position:relative;overflow:hidden;display:grid;place-items:center;touch-action:none}
+.lb-stage img{max-width:96%;max-height:76vh;object-fit:contain;border-radius:12px;transform-origin:center center;transition:transform .08s linear}
+.lb-close{min-width:52px;min-height:52px;border-radius:50%;border:1.5px solid var(--gold);background:#101014;color:var(--gold-hi);font-size:22px;font-weight:900;cursor:pointer}
+.lb-info{background:#121218;border:1px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:5px}
+.like-list{display:flex;flex-direction:column;gap:7px;max-height:280px;overflow-y:auto}
+.like-item{display:flex;align-items:center;gap:10px;background:#0d0d12;border:1px solid var(--line);border-radius:12px;padding:8px}
+.like-item img{width:46px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.h-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.kpi{border-radius:15px;padding:12px;border:1px solid;background:#0d0d12;text-align:center}
+.kpi.cash{border-color:rgba(212,175,55,.65);background:linear-gradient(180deg,rgba(212,175,55,.15),#0d0d12)}
+.kpi.exp{border-color:rgba(255,92,108,.6);background:linear-gradient(180deg,rgba(255,92,108,.15),#0d0d12)}
+.kpi small{display:block;font-size:11px;font-weight:800;letter-spacing:.7px;color:var(--mut)}
+.kpi strong{display:block;font-size:22px;font-weight:900;margin-top:3px}
+.kpi.cash strong{color:var(--gold-hi)}
+.kpi.exp strong{color:#ff808e}
+.h-row{display:grid;grid-template-columns:56px 1fr 90px 40px;gap:7px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.h-row .dn{font-weight:800;color:var(--gold-hi);font-size:13.5px}
+.h-row input{min-height:38px;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:#09090d;color:var(--txt);font-weight:700;font-size:14px;width:100%}
+.h-row .lt{text-align:right;font-weight:800;font-size:13.5px;color:#fff}
+.h-row.flash input{border-color:var(--gold-hi);box-shadow:0 0 0 3px rgba(247,227,140,.35)}
+.h-tot{margin-top:10px;padding:12px;border-radius:13px;display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:16px}
+.h-tot.cash{background:rgba(212,175,55,.16);border:1.5px solid var(--gold);color:var(--gold-hi)}
+.h-tot.exp{background:rgba(255,92,108,.14);border:1.5px solid #ff5c6c;color:#ff8994}
+.entry{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:11px;background:#0c0c10;border:1px solid var(--line);margin-top:7px}
+.date-chips{display:flex;gap:6px;overflow-x:auto;margin-top:6px;padding-bottom:4px}
+.bill-card{background:#0d0d12;border:1px solid var(--line);border-radius:13px;padding:11px;margin-top:8px}
+.bill-card.pend{border-color:#ff5c6c;background:rgba(255,92,108,.08)}
+.inv-paper{background:#fff;color:#111;border-radius:10px;padding:18px;font-family:'Segoe UI',Arial,sans-serif;border:2px solid #0b1630}
+.inv-paper h2{margin:0;color:#0b1630;font-size:20px}
+.inv-paper table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px}
+.inv-paper th,.inv-paper td{border:1px solid #d5dbe6;padding:6px 8px;text-align:left}
+.inv-paper th{background:#0b1630;color:#f7e38c}
+footer.ftr{margin-top:24px;border-top:1px solid var(--line);background:#09090d;padding:24px 14px 30px;text-align:center}
+.ftr-shop{margin:0;font-family:Georgia,serif;font-size:18px;font-weight:800;background:var(--ggrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ftr-meta{margin:6px 0;font-size:12.5px;color:var(--mut)}
+.ftr-copy{margin:12px 0 14px;font-size:12.5px;font-weight:700;color:var(--gold-hi);letter-spacing:.35px}
+.socials{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.soc-btn{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#26200d,#0b0b0f 72%);border:1.6px solid var(--gold);color:var(--gold-hi);display:grid;place-items:center;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.6),0 0 12px rgba(212,175,55,.18);transition:transform .18s,box-shadow .18s}
+.soc-btn:hover,.soc-btn:active{transform:translateY(-2px) scale(1.06);box-shadow:0 6px 20px rgba(212,175,55,.45)}
+.soc-btn svg{width:22px;height:22px;display:block}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:160;background:#19160a;border:1px solid var(--gold);color:var(--gold-hi);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.7);max-width:92vw;text-align:center}
+@media(max-width:520px){
+  .shop-name{font-size:18px}
+  .brand-logo{flex:0 0 54px;width:54px;height:54px}
+  .two,.three{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+}
+@media print{
+  body *{visibility:hidden!important}
+  #invPrintArea,#invPrintArea *{visibility:visible!important}
+  #invPrintArea{position:fixed;inset:0;background:#fff;padding:12px}
+}
+</style>
+</head>
+<body>
+
+<div id="offerBar" class="offer-bar">Grand Collection • Premium Comfort &amp; Luxury Style</div>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="hdr-title">
+      <h1 id="hdrShop" class="shop-name">My Style Footwear</h1>
+      <p class="shop-sub">Step in Comfort • Walk in Style</p>
+    </div>
+    <a id="brandLogoLink" href="https://shafeeqss.fun/mystyle.html" class="brand-logo" aria-label="My Style Logo"></a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="adminPanel" class="adm-panel hidden">
+    <div class="adm-head">
+      <h2 class="adm-title">👑 Admin Control Panel</h2>
+      <span id="admCount" style="font-size:12px;color:var(--mut)"></span>
+    </div>
+    <div class="adm-bar">
+      <button id="btnAddProd" class="btn btn-gold btn-sm">➕ Add Product</button>
+      <button id="btnOpenBills" class="btn btn-dark btn-sm">🧾 Bills</button>
+      <button id="btnOpenHisaab" class="btn btn-dark btn-sm">📒 Hisaab Kitab</button>
+      <button id="btnOpenSettings" class="btn btn-dark btn-sm">⚙️ Settings</button>
+      <button id="btnOpenLiked" class="btn btn-dark btn-sm">❤️ Most Liked</button>
+      <button id="btnLogout" class="btn btn-red btn-sm">🚪 Logout</button>
+    </div>
+
+    <div id="likedBoard" class="sec-card hidden">
+      <h3><span>❤️ Most Liked Products</span><button class="btn btn-dark btn-sm" onclick="document.getElementById('likedBoard').classList.add('hidden')">Close</button></h3>
+      <div id="likedList" class="like-list"></div>
+    </div>
+
+    <div id="settingsCard" class="sec-card hidden">
+      <h3><span>⚙️ Shop Settings</span><button class="btn btn-dark btn-sm" onclick="document.getElementById('settingsCard').classList.add('hidden')">Close</button></h3>
+      <div class="two">
+        <div class="fld"><label>Shop ka Naam</label><input id="setShop" placeholder="My Style Footwear"></div>
+        <div class="fld"><label>Offer Banner</label><input id="setOffer" placeholder="Festival Offer Live"></div>
+      </div>
+      <div class="two">
+        <div class="fld"><label>WhatsApp Number (with 91)</label><input id="setWa" inputmode="tel" placeholder="917826919560"></div>
+        <div class="fld"><label>Call Number (with 91)</label><input id="setCall" inputmode="tel" placeholder="917826919560"></div>
+      </div>
+      <div class="two">
+        <div class="fld"><label>Address</label><input id="setAddr" placeholder="Shop Address"></div>
+        <div class="fld"><label>Timing</label><input id="setTime" placeholder="10 AM - 9 PM"></div>
+      </div>
+      <div class="two">
+        <div class="fld"><label>Default Like Button Colour</label><div class="clr-box"><input type="color" id="setLikeClr" value="#d4af37"><span id="setLikeHex" style="font-size:12px;color:var(--gold-hi)">#d4af37</span><button type="button" class="btn btn-dark btn-sm" onclick="setGlobalClr('setLikeClr','setLikeHex','#d4af37')">Gold</button></div></div>
+        <div class="fld"><label>Default NEW Badge Colour</label><div class="clr-box"><input type="color" id="setNewClr" value="#d4af37"><span id="setNewHex" style="font-size:12px;color:var(--gold-hi)">#d4af37</span><button type="button" class="btn btn-dark btn-sm" onclick="setGlobalClr('setNewClr','setNewHex','#d4af37')">Gold</button></div></div>
+      </div>
+      <div class="fld"><label>Custom Logo URL (Optional — khali chhodne par Gold MS Logo dikhega)</label><input id="setLogoUrl" placeholder="https://... or leave empty"></div>
+      <button id="btnSaveSettings" class="btn btn-gold" style="width:100%">💾 Save Settings</button>
+    </div>
+
+    <div id="hisaabWrap" class="sec-card hidden">
+      <h3>
+        <span>📒 Hisaab Kitab <small id="hStatus" style="font-size:11px;color:var(--ok)">• Ready</small></span>
+        <span style="display:flex;gap:6px">
+          <button id="btnLockHisaab" class="btn btn-red btn-sm">🔒 Lock</button>
+          <button class="btn btn-dark btn-sm" onclick="document.getElementById('hisaabWrap').classList.add('hidden')">Close</button>
+        </span>
+      </h3>
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px">
+        <input type="date" id="hDate" style="min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid var(--gold);background:#09090d;color:var(--gold-hi);font-weight:700">
+        <span id="hDateLbl" style="font-size:12.5px;font-weight:800;color:var(--gold-hi);padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#0c0c10"></span>
+        <button id="btnHToday" class="btn btn-dark btn-sm">Aaj</button>
+        <button class="btn btn-dark btn-sm" onclick="document.getElementById('hDate').showPicker?document.getElementById('hDate').showPicker():document.getElementById('hDate').focus()">✏️</button>
+      </div>
+      <div id="hSavedDates" class="date-chips"></div>
+
+      <div class="h-kpi">
+        <div class="kpi cash"><small>CASH TOTAL</small><strong id="kpiCash">₹0</strong></div>
+        <div class="kpi exp"><small>TOTAL KHARCHA</small><strong id="kpiExp">₹0</strong></div>
+      </div>
+
+      <div class="sec-card" style="margin-top:8px">
+        <h3 style="font-size:14px">1. Cash Hisaab</h3>
+        <div id="hCashRows"></div>
+        <div class="h-tot cash"><span>GRAND CASH TOTAL</span><span id="hGrandCash">₹0</span></div>
+      </div>
+
+      <div class="sec-card">
+        <h3 style="font-size:14px">2. Aaj Ka Kharcha</h3>
+        <div class="fld"><label>Smart Entry (jaise: Aa -200 ya Yyy - 200)</label>
+          <div style="display:flex;gap:6px"><input id="hExpSmart" placeholder="Chai -50"><button id="btnAddExpSmart" class="btn btn-gold btn-sm">+ Add</button></div>
+        </div>
+        <div class="two">
+          <div class="fld"><label>Naam</label><input id="hExpName" placeholder="Kharcha naam"></div>
+          <div class="fld"><label>Paisa (₹)</label><input id="hExpAmt" type="number" inputmode="numeric" placeholder="200"></div>
+        </div>
+        <button id="btnAddExp" class="btn btn-dark btn-sm" style="width:100%">➕ Add Kharcha</button>
+        <div id="hExpList"></div>
+        <div class="h-tot exp"><span>TOTAL KHARCHA</span><span id="hTotalExp">₹0</span></div>
+      </div>
+
+      <div class="sec-card">
+        <h3 style="font-size:14px">3. Salesman Attendance</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <input id="hSalName" placeholder="Salesman naam" style="flex:1;min-width:150px;min-height:42px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:#09090d;color:var(--txt)">
+          <button id="btnAddSal" class="btn btn-gold btn-sm">🟢 Join Time</button>
+        </div>
+        <div id="hSalList"></div>
+      </div>
+
+      <button id="btnSaveHisaab" class="btn btn-gold" style="width:100%;margin-top:10px">💾 Save Hisaab (Firebase)</button>
+      <div class="two" style="margin-top:9px">
+        <button id="btnDownHisaab" class="btn btn-dark">📥 Download Photo</button>
+        <button id="btnShareHisaab" class="btn btn-wa">📲 Share</button>
+      </div>
+    </div>
+
+    <div id="billsWrap" class="sec-card hidden">
+      <h3><span>🧾 Bills &amp; Advance</span><button class="btn btn-dark btn-sm" onclick="document.getElementById('billsWrap').classList.add('hidden')">Close</button></h3>
+      <div style="display:flex;gap:7px;margin-bottom:10px">
+        <button id="tabNewBill" class="btn btn-gold btn-sm">New Bill</button>
+        <button id="tabAllBills" class="btn btn-dark btn-sm">All Bills</button>
+      </div>
+      <div id="billNewPane">
+        <div class="two">
+          <div class="fld"><label>Customer Name</label><input id="bCust" placeholder="Customer naam"></div>
+          <div class="fld"><label>Mobile</label><input id="bPhone" inputmode="tel" placeholder="9876543210"></div>
+        </div>
+        <div class="two">
+          <div class="fld"><label>Item / Model</label><input id="bItem" placeholder="Chappal naam / Article"></div>
+          <div class="fld"><label>Size / Colour</label><input id="bMeta" placeholder="Size 8 • Black"></div>
+        </div>
+        <div class="three">
+          <div class="fld"><label>Total (₹)</label><input id="bTotal" type="number" inputmode="numeric" value="0"></div>
+          <div class="fld"><label>Advance Paid (₹)</label><input id="bAdv" type="number" inputmode="numeric" value="0"></div>
+          <div class="fld"><label>Balance (₹)</label><input id="bBal" readonly value="0"></div>
+        </div>
+        <button id="btnSaveBill" class="btn btn-gold" style="width:100%">💾 Save &amp; Preview Bill</button>
+      </div>
+      <div id="billAllPane" class="hidden">
+        <div class="two">
+          <input id="bSearch" placeholder="Search name/phone/item" style="min-height:40px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#09090d;color:var(--txt)">
+          <select id="bFilter" style="min-height:40px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#09090d;color:var(--txt)"><option value="all">All</option><option value="pending">Pending</option><option value="paid">Paid</option></select>
+        </div>
+        <div id="billsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <span class="ico">🔍</span>
+    <input id="searchBox" placeholder="Search chappal, brand, article, colour...">
+  </div>
+  <div id="catTabs" class="tabs"></div>
+  <div id="typeChips" class="chips"></div>
+  <div class="status-row"><span id="resCount">Loading collection...</span><span id="syncDot" style="color:var(--gold-hi)">● Live</span></div>
+  <section id="grid" class="grid"></section>
+</main>
+
+<footer class="ftr">
+  <p id="ftrShop" class="ftr-shop">My Style Footwear</p>
+  <p id="ftrAddr" class="ftr-meta"></p>
+  <p id="ftrTime" class="ftr-meta"></p>
+  <p class="ftr-copy">© 2023 Shafeeq SS. All Rights Reserved.</p>
+  <div class="socials">
+    <a class="soc-btn" href="https://www.instagram.com/ss_shafeeq/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a class="soc-btn" href="https://www.facebook.com/shafeeqss.sn" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H6v4h3v5h4v-5h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg>
+    </a>
+    <a class="soc-btn" href="https://www.youtube.com/@shafeeqss" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a2.9 2.9 0 0 0-2-2.1C18.2 5.6 12 5.6 12 5.6s-6.2 0-8 .5a2.9 2.9 0 0 0-2 2.1A30 30 0 0 0 1.6 12a30 30 0 0 0 .4 3.8 2.9 2.9 0 0 0 2 2.1c1.8.5 8 .5 8 .5s6.2 0 8-.5a2.9 2.9 0 0 0 2-2.1A30 30 0 0 0 22.4 12 30 30 0 0 0 22 8.2zM10 15V9l5.2 3L10 15z"/></svg>
+    </a>
+    <a class="soc-btn" href="https://t.me/NiGHTxDEViL" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.6a1 1 0 0 0-1.3-.9L3.2 10.6a.9.9 0 0 0 .1 1.7l4.4 1.4 1.7 5.3a.8.8 0 0 0 1.3.3l2.6-2.2 4.5 3.3a1 1 0 0 0 1.5-.6l2.6-15.2zm-4.4 3.2-7.8 6.9-.4 3.1-1-3.6 9.2-6.4z"/></svg>
+    </a>
+  </div>
+</footer>
+
+<div id="pinModal" class="modal hidden">
+  <div class="mbox" style="max-width:340px">
+    <div class="mhead"><h3>🔐 Admin Login</h3><button class="xbtn" onclick="closeM('pinModal')">✕</button></div>
+    <div class="fld"><label>Enter Admin PIN</label><input id="pinInput" type="password" inputmode="numeric" placeholder="••••"></div>
+    <button id="btnPinSubmit" class="btn btn-gold" style="width:100%">Unlock Admin</button>
+  </div>
+</div>
+
+<div id="hPinModal" class="modal hidden">
+  <div class="mbox" style="max-width:340px">
+    <div class="mhead"><h3>🔐 Hisaab Kitab Lock</h3><button class="xbtn" onclick="closeM('hPinModal')">✕</button></div>
+    <div class="fld"><label>Password</label><input id="hPinInput" type="password" placeholder="Enter password"></div>
+    <button id="btnHPinSubmit" class="btn btn-gold" style="width:100%">Unlock Hisaab</button>
+  </div>
+</div>
+
+<div id="prodModal" class="modal hidden">
+  <div class="mbox">
+    <div class="mhead"><h3 id="pmTitle">Add Product</h3><button class="xbtn" onclick="closeM('prodModal')">✕</button></div>
+    <input type="hidden" id="pId">
+    <div class="two">
+      <div class="fld"><label>Chappal ka Naam *</label><input id="pName" placeholder="Royal Gold Strap"></div>
+      <div class="fld"><label>Brand</label><input id="pBrand" placeholder="My Style"></div>
+    </div>
+    <div class="two">
+      <div class="fld"><label>Article No</label><input id="pArt" placeholder="MS-101"></div>
+      <div class="fld"><label>Main Colour Naam</label><input id="pCol" placeholder="Black"></div>
+    </div>
+    <div class="two">
+      <div class="fld"><label>Category</label><select id="pCat"><option>Ladies</option><option>Gents</option><option>Kids</option></select></div>
+      <div class="fld"><label>Type</label><select id="pType"><option>Chappal</option><option>Sandal</option><option>Shoe</option><option>Crocs</option><option>Multibrand</option></select></div>
+    </div>
+    <div class="two">
+      <div class="fld"><label>Price (₹) *</label><input id="pPrice" type="number" inputmode="numeric" placeholder="499"></div>
+      <div class="fld"><label>Purana Daam / MRP (₹)</label><input id="pMrp" type="number" inputmode="numeric" placeholder="799"></div>
+    </div>
+    <div class="two">
+      <div class="fld"><label>Stock Status</label><select id="pStock"><option value="1">In Stock</option><option value="0">Out of Stock</option></select></div>
+      <div class="fld"><label>New Arrival Badge</label><label style="display:flex;align-items:center;gap:8px;min-height:42px;color:var(--gold-hi)"><input id="pIsNew" type="checkbox" style="width:20px;min-height:20px">Show NEW Badge</label></div>
+    </div>
+
+    <div class="fld">
+      <label>Sizes (Click toggle ya comma se likho)</label>
+      <div id="pSizeQuick" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px"></div>
+      <input id="pSizes" placeholder="6,7,8,9,10">
+    </div>
+
+    <div class="fld"><label>Description</label><textarea id="pDesc" placeholder="Soft cushion sole, daily comfort..."></textarea></div>
+
+    <div class="sec-card" style="margin-top:6px">
+      <h3 style="font-size:13.5px">🎨 Like Button &amp; NEW Badge Colour</h3>
+      <div class="two">
+        <div class="fld"><label>Like Button Colour</label>
+          <div class="clr-box">
+            <input type="color" id="pLikeClr" value="#d4af37">
+            <span class="pchip" style="background:#d4af37" onclick="pickPClr('pLikeClr','#d4af37')"></span>
+            <span class="pchip" style="background:#e63946" onclick="pickPClr('pLikeClr','#e63946')"></span>
+            <span class="pchip" style="background:#e09f87" onclick="pickPClr('pLikeClr','#e09f87')"></span>
+            <span class="pchip" style="background:#10b981" onclick="pickPClr('pLikeClr','#10b981')"></span>
+            <span class="pchip" style="background:#3b82f6" onclick="pickPClr('pLikeClr','#3b82f6')"></span>
+          </div>
+        </div>
+        <div class="fld"><label>NEW Badge Colour</label>
+          <div class="clr-box">
+            <input type="color" id="pNewClr" value="#d4af37">
+            <span class="pchip" style="background:#d4af37" onclick="pickPClr('pNewClr','#d4af37')"></span>
+            <span class="pchip" style="background:#f5c542" onclick="pickPClr('pNewClr','#f5c542')"></span>
+            <span class="pchip" style="background:#e63946" onclick="pickPClr('pNewClr','#e63946')"></span>
+            <span class="pchip" style="background:#10b981" onclick="pickPClr('pNewClr','#10b981')"></span>
+            <span class="pchip" style="background:#9333ea" onclick="pickPClr('pNewClr','#9333ea')"></span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:4px">
+        <span id="prevNew" class="new-badge" style="position:static">★ NEW</span>
+        <span id="prevLike" class="like-btn liked" style="position:static;min-width:44px;min-height:44px">♥</span>
+        <button type="button" class="btn btn-dark btn-sm" onclick="resetProdClrs()">Reset Gold</button>
+      </div>
+    </div>
+
+    <div class="sec-card">
+      <h3 style="font-size:13.5px">📸 Main Photo</h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+        <img id="pImgPrev" class="var-prev" alt="Preview">
+        <input type="file" id="pImgFile" accept="image/*" style="max-width:210px;font-size:12px">
+        <button type="button" class="btn btn-red btn-sm" onclick="clearMainImg()">Remove</button>
+      </div>
+      <input id="pImgUrl" placeholder="Ya photo link paste karo (https://...)" style="width:100%;min-height:40px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#09090d;color:var(--txt)">
+    </div>
+
+    <div class="sec-card">
+      <h3 style="font-size:13.5px">🌈 Ek Model me 2-3 Colour (Alag Photo)</h3>
+      <div id="varInputs"></div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button id="btnSaveProd" class="btn btn-gold" style="flex:1">💾 Save Product</button>
+      <button id="btnDelProdIn" class="btn btn-red hidden">🗑️ Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="expModal" class="modal hidden">
+  <div class="mbox" style="max-width:360px">
+    <div class="mhead"><h3>✏️ Edit Kharcha</h3><button class="xbtn" onclick="closeM('expModal')">✕</button></div>
+    <input type="hidden" id="exIdx">
+    <div class="fld"><label>Naam</label><input id="exName"></div>
+    <div class="fld"><label>Paisa (₹)</label><input id="exAmt" type="number" inputmode="numeric"></div>
+    <button id="btnSaveExpE" class="btn btn-gold" style="width:100%">Save</button>
+  </div>
+</div>
+
+<div id="salModal" class="modal hidden">
+  <div class="mbox" style="max-width:360px">
+    <div class="mhead"><h3>✏️ Edit Salesman</h3><button class="xbtn" onclick="closeM('salModal')">✕</button></div>
+    <input type="hidden" id="saIdx">
+    <div class="fld"><label>Naam</label><input id="saName"></div>
+    <div class="fld"><label>Join Time</label><input id="saIn"></div>
+    <div class="fld"><label>Leave Time</label><input id="saOut" placeholder="Abhi duty pe"></div>
+    <button id="btnSaveSalE" class="btn btn-gold" style="width:100%">Save</button>
+  </div>
+</div>
+
+<div id="balModal" class="modal hidden">
+  <div class="mbox" style="max-width:340px">
+    <div class="mhead"><h3>Update Advance / Balance</h3><button class="xbtn" onclick="closeM('balModal')">✕</button></div>
+    <input type="hidden" id="blId">
+    <div class="fld"><label>Total (₹)</label><input id="blTot" readonly></div>
+    <div class="fld"><label>New Paid Amount (₹)</label><input id="blPaid" type="number" inputmode="numeric"></div>
+    <button id="btnSaveBal" class="btn btn-gold" style="width:100%">Save Balance</button>
+  </div>
+</div>
+
+<div id="invModal" class="modal hidden">
+  <div class="mbox" style="max-width:560px">
+    <div class="mhead"><h3>🧾 Invoice Preview</h3><button class="xbtn" onclick="closeM('invModal')">✕</button></div>
+    <div id="invPrintArea"></div>
+    <div class="three" style="margin-top:10px">
+      <button id="btnInvWa" class="btn btn-wa btn-sm">Share WA</button>
+      <button class="btn btn-dark btn-sm" onclick="window.print()">🖨️ Print</button>
+      <button id="btnInvPng" class="btn btn-gold btn-sm">📥 PNG</button>
+    </div>
+  </div>
+</div>
+
+<div id="lbModal" class="lb-modal hidden">
+  <div class="lb-top">
+    <span id="lbNewBadge" class="new-badge hidden" style="position:static">★ NEW</span>
+    <span id="lbColTag" style="color:var(--gold-hi);font-weight:700;font-size:13px"></span>
+    <button id="lbClose" class="lb-close" aria-label="Close">✕</button>
+  </div>
+  <div id="lbStage" class="lb-stage"><img id="lbImg" alt="Zoom Preview"></div>
+  <div class="lb-info">
+    <div id="lbSwatches" class="swatches"></div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+      <strong id="lbTitle" style="font-size:16px"></strong>
+      <span id="lbPrice" style="font-size:17px;font-weight:900;color:var(--gold-hi)"></span>
+    </div>
+    <div id="lbDesc" style="font-size:12.5px;color:var(--mut)"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(()=>{
+"use strict";
+const _D=a=>a.join(""),
+_CFG={
+  apiKey:_D(["AIzaSy","BhF0cYW","-LA4DI","_XnYazg","OHLI83","GD7jQ4Y"]),
+  authDomain:_D(["my-style","-76009",".firebaseapp.com"]),
+  databaseURL:_D(["https://","my-style","-76009","-default-rtdb",".asia-southeast1",".firebasedatabase.app"]),
+  projectId:_D(["my-style","-76009"]),
+  storageBucket:_D(["my-style","-76009",".firebasestorage.app"]),
+  messagingSenderId:_D(["932553","657610"]),
+  appId:_D(["1:932553","657610",":web:","310b6584","e5d9a92b","08bef3"])
+},
+_PIN=String(0x1bb0),
+_HPIN=_D(["sh","af","ee","qs","s"]),
+_LS_LIKE="mystyle_liked_products_v1",
+_DEF_SHOP="My Style Footwear",
+_DEF_WA="917826919560",
+_DEF_GOLD="#d4af37",
+_DENOMS=[500,200,100,50,20,10],
+_SITE_URL="https://shafeeqss.fun/mystyle.html",
+_MS_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0a6"/><stop offset="48%" stop-color="#d4af37"/><stop offset="100%" stop-color="#966c12"/></linearGradient><radialGradient id="mb" cx="50%" cy="38%" r="65%"><stop offset="0%" stop-color="#19160d"/><stop offset="100%" stop-color="#030304"/></radialGradient></defs><circle cx="120" cy="120" r="118" fill="url(#mb)" stroke="url(#mg)" stroke-width="5"/><circle cx="120" cy="120" r="108" fill="none" stroke="rgba(212,175,55,.45)" stroke-width="1.5"/><path d="M52 132c-16-24-8-62 28-74" fill="none" stroke="url(#mg)" stroke-width="3.2" stroke-linecap="round"/><path d="M46 128c-6-22 2-46 20-58" fill="none" stroke="url(#mg)" stroke-width="1.8" stroke-linecap="round"/><text x="48" y="128" font-family="Georgia,serif" font-weight="900" font-size="88" fill="url(#mg)" letter-spacing="-8">MS</text><path d="M98 138c22-4 58-22 76-26 9-2 15 2 14 9-1 9-18 16-36 22-21 7-41 12-54 8-8-2-10-11 0-13zm12 2c14-14 28-14 38-6-10 4-23 9-38 6z" fill="#060608" stroke="url(#mg)" stroke-width="3.2" stroke-linejoin="round"/><path d="M72 153c28 14 68 8 102-10" fill="none" stroke="url(#mg)" stroke-width="2.6" stroke-linecap="round"/><path d="M188 78l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#f7e38c"/><text x="120" y="183" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="25" letter-spacing="2.4" fill="url(#mg)">MY STYLE</text><text x="120" y="201" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="8.6" letter-spacing="2.6" fill="#d8c07a">SLIPPER SHOP</text></svg>`;
+
+/* Code lock: blocks casual copy, right-click, drag & view-source/DevTools shortcuts while keeping forms working */
+const _isForm=el=>el&&/^(INPUT|TEXTAREA|SELECT)$/i.test(el.tagName||"");
+document.addEventListener("contextmenu",e=>{if(!_isForm(e.target))e.preventDefault()});
+document.addEventListener("dragstart",e=>e.preventDefault());
+document.addEventListener("copy",e=>{if(!_isForm(e.target))e.preventDefault()});
+document.addEventListener("cut",e=>{if(!_isForm(e.target))e.preventDefault()});
+document.addEventListener("keydown",e=>{
+  const k=(e.key||"").toLowerCase(),c=e.ctrlKey||e.metaKey,s=e.shiftKey,a=e.altKey;
+  if(k==="f12"||(c&&s&&["i","j","c","k"].includes(k))||(c&&a&&["i","j","c","u","s"].includes(k))||(c&&["u","s"].includes(k)))e.preventDefault();
+});
+
+const $=id=>document.getElementById(id),
+_esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])),
+_num=v=>{const n=Number(v);return Number.isFinite(n)?n:0},
+_inr=v=>"₹"+Math.round(_num(v)).toLocaleString("en-IN"),
+_cPhone=v=>String(v||"").replace(/\D/g,""),
+_safeImg=u=>{const s=String(u||"").trim();return /^(data:image\/|https?:\/\/)/i.test(s)?s:""},
+_hexOk=(h,f=_DEF_GOLD)=>/^#[0-9a-f]{6}$/i.test(String(h||"").trim())?String(h).trim():f,
+_ink=h=>{const c=_hexOk(h),r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);return (0.299*r+0.587*g+0.114*b)>145?"#110d02":"#ffffff"},
+_today=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`},
+_fmtDate=k=>{if(!k)return"";const[y,m,d]=k.split("-").map(Number),ms=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return `${d} ${ms[(m||1)-1]||""} ${y}`},
+_nowTime=()=>new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true});
+
+let _tT=null;
+function _toast(m){const el=$("toast");el.textContent=m;el.classList.remove("hidden");clearTimeout(_tT);_tT=setTimeout(()=>el.classList.add("hidden"),2400)}
+window.closeM=id=>$(id).classList.add("hidden");
+
+firebase.initializeApp(_CFG);
+const db=firebase.firestore(),rtdb=firebase.database();
+
+const st={
+  products:[],likes:{},myLikes:new Set(),
+  settings:{shopName:_DEF_SHOP,whatsapp:_DEF_WA,callNumber:_DEF_WA,offerText:"Grand Collection • Premium Comfort & Luxury Style",address:"",timing:"",likeColor:_DEF_GOLD,newBadgeColor:_DEF_GOLD,logoUrl:""},
+  cat:"All",type:"All",q:"",admin:false,hUnlocked:false,
+  selSize:{},selVar:{},bills:[],curInv:null,
+  hDate:_today(),hData:{cash:{500:0,200:0,100:0,50:0,20:0,10:0,coin:0,other:0},expenses:[],salesmen:[]},hSaved:[],hDirty:false,
+  lbProd:null,lbVarIdx:0,editVars:[{name:"",hex:"#111111",image:""},{name:"",hex:"#8b5a2b",image:""},{name:"",hex:"#1f3a60",image:""}]
+};
+
+try{JSON.parse(localStorage.getItem(_LS_LIKE)||"[]").forEach(id=>st.myLikes.add(id))}catch{}
+const _saveMyLikes=()=>{try{localStorage.setItem(_LS_LIKE,JSON.stringify([...st.myLikes]))}catch{}},
+_getWa=()=>_cPhone(st.settings.whatsapp)||_DEF_WA,
+_getCall=()=>_cPhone(st.settings.callNumber)||_getWa();
+
+function _renderLogoEl(){
+  const a=$("brandLogoLink"),lu=_safeImg(st.settings.logoUrl);
+  if(lu){
+    a.innerHTML=`<img src="${_esc(lu)}" alt="My Style Logo">`;
+    a.querySelector("img").onerror=()=>{a.innerHTML=_MS_SVG};
+  }else a.innerHTML=_MS_SVG;
+}
+function _applySettings(){
+  const s=st.settings,nm=s.shopName||_DEF_SHOP,lc=_hexOk(s.likeColor),nc=_hexOk(s.newBadgeColor);
+  document.title=nm;
+  document.documentElement.style.setProperty("--like-def",lc);
+  document.documentElement.style.setProperty("--new-def",nc);
+  $("hdrShop").textContent=nm;
+  $("ftrShop").textContent=nm;
+  $("offerBar").textContent=s.offerText||"Grand Collection • Premium Comfort & Luxury Style";
+  $("ftrAddr").textContent=s.address||"";
+  $("ftrTime").textContent=s.timing?`Timing: ${s.timing}`:"";
+  $("setShop").value=s.shopName||"";
+  $("setOffer").value=s.offerText||"";
+  $("setWa").value=s.whatsapp||"";
+  $("setCall").value=s.callNumber||"";
+  $("setAddr").value=s.address||"";
+  $("setTime").value=s.timing||"";
+  $("setLikeClr").value=lc;$("setLikeHex").textContent=lc;
+  $("setNewClr").value=nc;$("setNewHex").textContent=nc;
+  $("setLogoUrl").value=s.logoUrl||"";
+  _renderLogoEl();
+  _renderProducts();
+}
+
+/* Logo: short tap opens shafeeqss.fun/mystyle.html; 5s hold shakes + opens Admin PIN */
+(()=>{
+  const el=$("brandLogoLink");
+  let tm=null,fired=false,sx=0,sy=0;
+  const clr=()=>{clearTimeout(tm);tm=null;el.classList.remove("holding")};
+  el.addEventListener("pointerdown",e=>{
+    if(e.button!==0&&e.pointerType==="mouse")return;
+    fired=false;sx=e.clientX;sy=e.clientY;
+    el.classList.add("holding");
+    tm=setTimeout(()=>{
+      fired=true;clr();
+      el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
+      if(navigator.vibrate)navigator.vibrate(70);
+      $("pinInput").value="";$("pinModal").classList.remove("hidden");
+      setTimeout(()=>$("pinInput").focus(),120);
+    },5000);
+  });
+  el.addEventListener("pointermove",e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>14)clr()});
+  el.addEventListener("pointerup",clr);
+  el.addEventListener("pointercancel",clr);
+  el.addEventListener("pointerleave",clr);
+  el.addEventListener("click",e=>{if(fired){e.preventDefault();fired=false}});
+})();
+
+$("btnPinSubmit").onclick=()=>{
+  if($("pinInput").value.trim()===_PIN){
+    st.admin=true;closeM("pinModal");$("adminPanel").classList.remove("hidden");
+    _toast("Admin Unlocked ✓");_renderProducts();_renderLikedBoard();
+  }else _toast("Galat PIN!");
+};
+$("pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnPinSubmit").click()});
+$("btnLogout").onclick=()=>{
+  st.admin=false;st.hUnlocked=false;
+  ["adminPanel","hisaabWrap","billsWrap","settingsCard","likedBoard"].forEach(i=>$(i).classList.add("hidden"));
+  _toast("Logged out");_renderProducts();
+};
+
+/* Tabs & Filter Chips */
+const _CATS=["All","Ladies","Gents","Kids"],_TYPES=["All","Chappal","Sandal","Shoe","Crocs","Multibrand"];
+$("catTabs").innerHTML=_CATS.map(c=>`<button class="tab${c==="All"?" active":""}" data-c="${c}">${c}</button>`).join("");
+$("typeChips").innerHTML=_TYPES.map(t=>`<button class="chip${t==="All"?" active":""}" data-t="${t}">${t}</button>`).join("");
+$("catTabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;st.cat=b.dataset.c;[...$("catTabs").children].forEach(x=>x.classList.toggle("active",x===b));_renderProducts()};
+$("typeChips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;st.type=b.dataset.t;[...$("typeChips").children].forEach(x=>x.classList.toggle("active",x===b));_renderProducts()};
+$("searchBox").oninput=e=>{st.q=e.target.value.trim().toLowerCase();_renderProducts()};
+
+function _pVars(p){
+  const vs=Array.isArray(p.variants)?p.variants.filter(v=>v&&(v.image||v.name)):[];
+  if(vs.length)return vs.map(v=>({name:v.name||"Default",hex:_hexOk(v.hex,"#222222"),image:_safeImg(v.image||p.image)}));
+  return [{name:p.colour||"Default",hex:"#222222",image:_safeImg(p.image)}];
+}
+function _pSizes(p){
+  if(Array.isArray(p.sizes))return p.sizes.map(x=>String(x).trim()).filter(Boolean);
+  return String(p.sizes||"").split(/[,\s]+/).map(x=>x.trim()).filter(Boolean);
+}
+
+function _renderProducts(){
+  const g=$("grid"),ql=st.q;
+  let arr=st.products.filter(p=>{
+    if(st.cat!=="All"&&(p.category||"")!==st.cat)return false;
+    if(st.type!=="All"&&(p.type||"")!==st.type)return false;
+    if(ql){
+      const hay=[p.name,p.brand,p.article,p.colour,p.category,p.type,p.description,...(_pVars(p).map(v=>v.name))].join(" ").toLowerCase();
+      if(!hay.includes(ql))return false;
+    }
+    return true;
+  });
+  if(st.admin)arr=[...arr].sort((a,b)=>_num(st.likes[b.id])-_num(st.likes[a.id]));
+  else arr=[...arr].sort((a,b)=>(b.isNew?1:0)-(a.isNew?1:0)||_num(b.createdAt)-_num(a.createdAt));
+
+  $("resCount").textContent=`${arr.length} product${arr.length===1?"":"s"}`;
+  $("admCount").textContent=`Total: ${st.products.length} • Likes: ${Object.values(st.likes).reduce((a,b)=>a+_num(b),0)}`;
+
+  if(!arr.length){g.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:34px;color:var(--mut);border:1px dashed var(--line);border-radius:16px">Koi product nahi mila.</div>`;return}
+
+  g.innerHTML=arr.map(p=>{
+    const id=p.id,vs=_pVars(p),vIdx=Math.min(st.selVar[id]||0,vs.length-1),av=vs[vIdx]||vs[0],img=av.image,
+      sizes=_pSizes(p),sSz=st.selSize[id]&&sizes.includes(st.selSize[id])?st.selSize[id]:(sizes[0]||""),
+      lk=_num(st.likes[id]),liked=st.myLikes.has(id),inS=p.inStock!==false,
+      price=_num(p.price),mrp=_num(p.mrp),off=mrp>price&&price>0?Math.round((mrp-price)/mrp*100):0,
+      lc=_hexOk(p.likeColor,st.settings.likeColor||_DEF_GOLD),
+      nc=_hexOk(p.newBadgeColor,st.settings.newBadgeColor||_DEF_GOLD),
+      msg=encodeURIComponent(`Hello ${st.settings.shopName||_DEF_SHOP}! Mujhe ye chappal order karni hai:\nModel: ${p.name||""}${p.article?" ("+p.article+")":""}\nColour: ${av.name||"Standard"}${sSz?"\nSize: "+sSz:""}\nPrice: ${_inr(price)}`);
+
+    return `<article class="card" data-id="${_esc(id)}">
+      <div class="photo-box" data-zoom="${_esc(id)}">
+        ${p.isNew?`<span class="new-badge" style="--nc:${nc};--ni:${_ink(nc)}">★ NEW</span>`:""}
+        <button class="like-btn${liked?" liked":""}" data-like="${_esc(id)}" style="--lc:${lc};--li:${_ink(lc)}" aria-label="Like">
+          <svg viewBox="0 0 24 24" fill="${liked?"currentColor":"none"}" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-4.5-9.2-8.7C1 8.8 3.1 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5 20.9 5 23 8.8 21.2 12.3 19 16.5 12 21 12 21z"/></svg>
+          <span class="cnt">${lk}</span>
+        </button>
+        ${img?`<img src="${_esc(img)}" alt="${_esc(p.name||"Chappal")}" loading="lazy">`:`<div class="empty-ph">No Photo</div>`}
+        ${off>0?`<span class="off-badge">${off}% OFF</span>`:""}
+        ${!inS?`<div class="oos-mask">Out of Stock</div>`:""}
+      </div>
+      <div class="card-body">
+        <div class="meta-top"><span>${_esc(p.brand||p.category||"My Style")}</span><span>${_esc(p.article||p.type||"")}</span></div>
+        <h3 class="p-name">${_esc(p.name||"Untitled")}</h3>
+        ${p.description?`<p class="p-desc">${_esc(p.description)}</p>`:""}
+        ${vs.length>1?`<div class="swatches">${vs.map((v,i)=>`<button class="sw-dot${i===vIdx?" active":""}" data-var="${_esc(id)}:${i}" title="${_esc(v.name)}"><span style="background:${_esc(v.hex)}"></span></button>`).join("")}<span class="sw-lbl">${_esc(av.name)}</span></div>`:(av.name&&av.name!=="Default"?`<div class="sel-note">Colour: ${_esc(av.name)}</div>`:"")}
+        ${sizes.length?`<div class="sizes-row">${sizes.map(sz=>`<button class="sz-btn${sz===sSz?" active":""}" data-sz="${_esc(id)}:${_esc(sz)}">${_esc(sz)}</button>`).join("")}</div><div class="sel-note">Selected Size: ${sSz||"-"}</div>`:""}
+        <div class="price-row">
+          <span class="price">${_inr(price)}</span>
+          ${mrp>price?`<span class="mrp">${_inr(mrp)}</span>`:""}
+          <span class="stock-pill ${inS?"in":"out"}">${inS?"In Stock":"Out of Stock"}</span>
+        </div>
+        <div class="acts">
+          <a class="btn btn-wa${inS?"":" dis"}" href="https://wa.me/${_getWa()}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn btn-call" href="tel:+${_getCall()}">Call</a>
+        </div>
+        ${st.admin?`<div class="adm-row">
+          <span style="font-size:12px;color:var(--gold-hi);font-weight:800;display:flex;align-items:center;margin-right:auto">❤️ ${lk}</span>
+          <button class="btn btn-dark btn-sm" data-edit="${_esc(id)}">✏️ Edit</button>
+          <button class="btn btn-red btn-sm" data-del="${_esc(id)}">🗑️ Delete</button>
+        </div>`:""}
+      </div>
+    </article>`;
+  }).join("");
+}
+
+$("grid").addEventListener("click",e=>{
+  const lb=e.target.closest("[data-like]");
+  if(lb){e.stopPropagation();_toggleLike(lb.dataset.like,lb);return}
+  const sw=e.target.closest("[data-var]");
+  if(sw){e.stopPropagation();const[id,ix]=sw.dataset.var.split(":");st.selVar[id]=+ix;_renderProducts();return}
+  const sb=e.target.closest("[data-sz]");
+  if(sb){e.stopPropagation();const i=sb.dataset.sz.indexOf(":");st.selSize[sb.dataset.sz.slice(0,i)]=sb.dataset.sz.slice(i+1);_renderProducts();return}
+  const ed=e.target.closest("[data-edit]");
+  if(ed){e.stopPropagation();_openProdModal(ed.dataset.edit);return}
+  const dl=e.target.closest("[data-del]");
+  if(dl){e.stopPropagation();_delProduct(dl.dataset.del);return}
+  const zm=e.target.closest("[data-zoom]");
+  if(zm)_openLightbox(zm.dataset.zoom);
+});
+
+async function _toggleLike(id,btn){
+  const had=st.myLikes.has(id),delta=had?-1:1;
+  if(had)st.myLikes.delete(id);else st.myLikes.add(id);
+  _saveMyLikes();
+  if(btn)btn.classList.add("pop");
+  st.likes[id]=Math.max(0,_num(st.likes[id])+delta);
+  _renderProducts();
+  try{
+    await rtdb.ref("likes/"+id).transaction(cur=>Math.max(0,_num(cur)+delta));
+  }catch{
+    if(had)st.myLikes.add(id);else st.myLikes.delete(id);
+    _saveMyLikes();_toast("Like sync nahi hua");
+  }
+}
+
+/* Lightbox zoom */
+let _zScale=1,_zX=0,_zY=0,_zDrag=false,_zSx=0,_zSy=0,_zPinch=0,_zLastTap=0;
+function _zApply(){$("lbImg").style.transform=`translate(${_zX}px,${_zY}px) scale(${_zScale})`}
+function _openLightbox(id){
+  const p=st.products.find(x=>x.id===id);if(!p)return;
+  st.lbProd=p;st.lbVarIdx=st.selVar[id]||0;_zScale=1;_zX=0;_zY=0;_zApply();
+  const nb=$("lbNewBadge"),nc=_hexOk(p.newBadgeColor,st.settings.newBadgeColor||_DEF_GOLD);
+  nb.classList.toggle("hidden",!p.isNew);
+  nb.style.setProperty("--nc",nc);nb.style.setProperty("--ni",_ink(nc));
+  _paintLb();$("lbModal").classList.remove("hidden");
+}
+function _paintLb(){
+  const p=st.lbProd;if(!p)return;
+  const vs=_pVars(p),v=vs[Math.min(st.lbVarIdx,vs.length-1)]||vs[0];
+  $("lbImg").src=v.image||"";
+  $("lbColTag").textContent=v.name&&v.name!=="Default"?v.name:"";
+  $("lbTitle").textContent=p.name||"";
+  $("lbPrice").textContent=_inr(p.price)+( _num(p.mrp)>_num(p.price)?`  (MRP ${_inr(p.mrp)})`:"");
+  $("lbDesc").textContent=p.description||"";
+  $("lbSwatches").innerHTML=vs.length>1?vs.map((x,i)=>`<button class="sw-dot${i===st.lbVarIdx?" active":""}" data-lbv="${i}"><span style="background:${_esc(x.hex)}"></span></button>`).join("")+`<span class="sw-lbl">${_esc(v.name)}</span>`:"";
+}
+$("lbSwatches").onclick=e=>{const b=e.target.closest("[data-lbv]");if(!b)return;st.lbVarIdx=+b.dataset.lbv;if(st.lbProd)st.selVar[st.lbProd.id]=st.lbVarIdx;_paintLb();_renderProducts()};
+$("lbClose").onclick=()=>$("lbModal").classList.add("hidden");
+$("lbModal").addEventListener("click",e=>{if(e.target===$("lbModal")||e.target===$("lbStage"))$("lbModal").classList.add("hidden")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("lbModal").classList.add("hidden")});
+const _lbs=$("lbStage");
+_lbs.addEventListener("touchstart",e=>{
+  if(e.touches.length===2)_zPinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  else if(e.touches.length===1){
+    const now=Date.now();if(now-_zLastTap<280){_zScale=_zScale>1.2?1:2.5;_zX=0;_zY=0;_zApply()}
+    _zLastTap=now;_zDrag=true;_zSx=e.touches[0].clientX-_zX;_zSy=e.touches[0].clientY-_zY;
+  }
+},{passive:true});
+_lbs.addEventListener("touchmove",e=>{
+  if(e.touches.length===2&&_zPinch>0){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    _zScale=Math.max(1,Math.min(4,_zScale*(d/_zPinch)));_zPinch=d;_zApply();
+  }else if(_zDrag&&e.touches.length===1&&_zScale>1.05){
+    _zX=e.touches[0].clientX-_zSx;_zY=e.touches[0].clientY-_zSy;_zApply();
+  }
+},{passive:true});
+_lbs.addEventListener("touchend",()=>{_zDrag=false;_zPinch=0;if(_zScale<=1.02){_zScale=1;_zX=0;_zY=0;_zApply()}});
+
+/* Admin Most Liked */
+function _renderLikedBoard(){
+  const s=[...st.products].sort((a,b)=>_num(st.likes[b.id])-_num(st.likes[a.id]));
+  $("likedList").innerHTML=s.map((p,i)=>`<div class="like-item"><strong style="width:22px;color:var(--gold-hi)">#${i+1}</strong><img src="${_esc(_pVars(p)[0].image)}" alt=""><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px">${_esc(p.name)}</div><div style="font-size:11px;color:var(--mut)">${_inr(p.price)} • ${_esc(p.category||"")}</div></div><strong style="color:var(--gold-hi)">❤️ ${_num(st.likes[p.id])}</strong></div>`).join("")||"No products";
+}
+$("btnOpenLiked").onclick=()=>{_renderLikedBoard();$("likedBoard").classList.toggle("hidden")};
+
+/* Settings */
+window.setGlobalClr=(id,hid,hex)=>{$(id).value=hex;$(hid).textContent=hex};
+$("setLikeClr").oninput=e=>$("setLikeHex").textContent=e.target.value;
+$("setNewClr").oninput=e=>$("setNewHex").textContent=e.target.value;
+$("btnOpenSettings").onclick=()=>$("settingsCard").classList.toggle("hidden");
+$("btnSaveSettings").onclick=async()=>{
+  const obj={
+    shopName:$("setShop").value.trim()||_DEF_SHOP,
+    offerText:$("setOffer").value.trim(),
+    whatsapp:_cPhone($("setWa").value)||_DEF_WA,
+    callNumber:_cPhone($("setCall").value)||_cPhone($("setWa").value)||_DEF_WA,
+    address:$("setAddr").value.trim(),
+    timing:$("setTime").value.trim(),
+    likeColor:_hexOk($("setLikeClr").value),
+    newBadgeColor:_hexOk($("setNewClr").value),
+    logoUrl:_safeImg($("setLogoUrl").value.trim()),
+    updatedAt:Date.now()
+  };
+  try{
+    await rtdb.ref("settings/shop").set(obj);
+    db.collection("settings").doc("shop").set(obj,{merge:true}).catch(()=>{});
+    _toast("Settings Save Ho Gayi ✓");
+  }catch{ _toast("Save fail! Firebase rules check karo") }
+};
+
+/* Product Add/Edit Modal */
+const _QSIZES=["5","6","7","8","9","10","11","12"];
+$("pSizeQuick").innerHTML=_QSIZES.map(s=>`<button type="button" class="sz-btn" data-qsz="${s}">${s}</button>`).join("");
+$("pSizeQuick").onclick=e=>{
+  const b=e.target.closest("[data-qsz]");if(!b)return;
+  const cur=new Set($("pSizes").value.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean));
+  const s=b.dataset.qsz;if(cur.has(s))cur.delete(s);else cur.add(s);
+  $("pSizes").value=[...cur].sort((a,b)=>+a-+b).join(",");_syncQSz();
+};
+function _syncQSz(){
+  const cur=new Set($("pSizes").value.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean));
+  [...$("pSizeQuick").children].forEach(b=>b.classList.toggle("active",cur.has(b.dataset.qsz)));
+}
+$("pSizes").oninput=_syncQSz;
+
+function _syncProdClrPrev(){
+  const lc=_hexOk($("pLikeClr").value),nc=_hexOk($("pNewClr").value);
+  $("prevLike").style.setProperty("--lc",lc);$("prevLike").style.setProperty("--li",_ink(lc));
+  $("prevNew").style.setProperty("--nc",nc);$("prevNew").style.setProperty("--ni",_ink(nc));
+}
+window.pickPClr=(id,hex)=>{$(id).value=hex;_syncProdClrPrev()};
+window.resetProdClrs=()=>{const lc=_hexOk(st.settings.likeColor),nc=_hexOk(st.settings.newBadgeColor);$("pLikeClr").value=lc;$("pNewClr").value=nc;_syncProdClrPrev()};
+$("pLikeClr").oninput=_syncProdClrPrev;
+$("pNewClr").oninput=_syncProdClrPrev;
+
+function _compressImg(file,maxW=720,maxChars=420000){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onerror=rej;
+    fr.onload=()=>{
+      const im=new Image();
+      im.onerror=rej;
+      im.onload=()=>{
+        const sc=Math.min(1,maxW/im.width),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc));
+        const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+        const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,w,h);cx.drawImage(im,0,0,w,h);
+        let q=.74,out=cv.toDataURL("image/jpeg",q);
+        while(out.length>maxChars&&q>.3){q-=.08;out=cv.toDataURL("image/jpeg",q)}
+        res(out);
+      };
+      im.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+let _mainImgData="";
+$("pImgFile").onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{_mainImgData=await _compressImg(f,800,820000);$("pImgPrev").src=_mainImgData;$("pImgUrl").value="";_toast("Photo ready ✓")}catch{_toast("Photo load fail")}
+};
+$("pImgUrl").oninput=e=>{const u=_safeImg(e.target.value);if(u){_mainImgData=u;$("pImgPrev").src=u}};
+window.clearMainImg=()=>{_mainImgData="";$("pImgPrev").src="";$("pImgUrl").value="";$("pImgFile").value=""};
+
+function _renderVarInputs(){
+  $("varInputs").innerHTML=st.editVars.map((v,i)=>`<div class="var-card">
+    <div class="var-head"><span>Colour ${i+1}${i===0?" (Default)":""}</span><button type="button" class="btn btn-red btn-sm" onclick="clrVar(${i})">Clear</button></div>
+    <div class="two">
+      <div class="fld"><label>Colour Naam</label><input value="${_esc(v.name)}" oninput="stSetVar(${i},'name',this.value)" placeholder="Black / Tan / Navy"></div>
+      <div class="fld"><label>Dot Colour</label><div class="clr-box"><input type="color" value="${_hexOk(v.hex,'#111111')}" oninput="stSetVar(${i},'hex',this.value)"><span style="font-size:11px;color:var(--mut)">Swatch</span></div></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <img src="${_esc(_safeImg(v.image))}" class="var-prev" id="vp${i}" alt="">
+      <input type="file" accept="image/*" style="max-width:190px;font-size:11.5px" onchange="upVarImg(${i},this)">
+    </div>
+    <input value="${/^https?:\/\//i.test(v.image||"")?_esc(v.image):""}" oninput="urlVarImg(${i},this.value)" placeholder="Ya Colour ${i+1} photo link (https://...)" style="margin-top:6px;width:100%;min-height:36px;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:#07070b;color:var(--txt);font-size:12px">
+  </div>`).join("");
+}
+window.stSetVar=(i,k,val)=>{st.editVars[i][k]=val};
+window.clrVar=i=>{st.editVars[i]={name:"",hex:"#111111",image:""};_renderVarInputs()};
+window.urlVarImg=(i,u)=>{const s=_safeImg(u);if(s){st.editVars[i].image=s;$("vp"+i).src=s}else if(!u){st.editVars[i].image="";$("vp"+i).src=""}};
+window.upVarImg=async(i,inp)=>{
+  const f=inp.files&&inp.files[0];if(!f)return;
+  try{const d=await _compressImg(f,700,420000);st.editVars[i].image=d;$("vp"+i).src=d;_toast(`Colour ${i+1} photo ready ✓`)}catch{_toast("Photo error")}
+};
+
+function _openProdModal(id=null){
+  const p=id?st.products.find(x=>x.id===id):null;
+  $("pmTitle").textContent=p?"✏️ Edit Product":"➕ Add New Product";
+  $("pId").value=p?p.id:"";
+  $("pName").value=p?p.name||"":"";
+  $("pBrand").value=p?p.brand||"":"My Style";
+  $("pArt").value=p?p.article||"":"";
+  $("pCol").value=p?p.colour||"":"";
+  $("pCat").value=p&&["Ladies","Gents","Kids"].includes(p.category)?p.category:"Ladies";
+  $("pType").value=p&&["Chappal","Sandal","Shoe","Crocs","Multibrand"].includes(p.type)?p.type:"Chappal";
+  $("pPrice").value=p?_num(p.price):"";
+  $("pMrp").value=p&&_num(p.mrp)?_num(p.mrp):"";
+  $("pStock").value=p&&p.inStock===false?"0":"1";
+  $("pIsNew").checked=p?!!p.isNew:true;
+  $("pSizes").value=p?_pSizes(p).join(","):"6,7,8,9,10";_syncQSz();
+  $("pDesc").value=p?p.description||"":"";
+  $("pLikeClr").value=_hexOk(p?.likeColor,st.settings.likeColor||_DEF_GOLD);
+  $("pNewClr").value=_hexOk(p?.newBadgeColor,st.settings.newBadgeColor||_DEF_GOLD);
+  _syncProdClrPrev();
+  _mainImgData=p?_safeImg(p.image):"";
+  $("pImgPrev").src=_mainImgData;
+  $("pImgUrl").value=/^https?:\/\//i.test(_mainImgData)?_mainImgData:"";
+  $("pImgFile").value="";
+  const ex=Array.isArray(p?.variants)?p.variants:[];
+  st.editVars=[0,1,2].map(i=>({name:ex[i]?.name||"",hex:_hexOk(ex[i]?.hex,["#111111","#8b5a2b","#1f3a60"][i]),image:_safeImg(ex[i]?.image||"")}));
+  _renderVarInputs();
+  $("btnDelProdIn").classList.toggle("hidden",!p);
+  $("btnDelProdIn").onclick=()=>{if(p)_delProduct(p.id,true)};
+  $("prodModal").classList.remove("hidden");
+}
+$("btnAddProd").onclick=()=>_openProdModal(null);
+
+$("btnSaveProd").onclick=async()=>{
+  const nm=$("pName").value.trim(),pr=_num($("pPrice").value);
+  if(!nm||pr<=0){_toast("Naam aur daam daalo");return}
+  const id=$("pId").value||rtdb.ref("products").push().key;
+  const cleanVars=st.editVars.filter(v=>v.name.trim()||v.image).map(v=>({name:v.name.trim()||"Colour",hex:_hexOk(v.hex,"#111111"),image:_safeImg(v.image||_mainImgData)}));
+  const mainImg=_mainImgData||cleanVars[0]?.image||"";
+  const obj={
+    name:nm,brand:$("pBrand").value.trim(),article:$("pArt").value.trim(),
+    colour:$("pCol").value.trim()||cleanVars[0]?.name||"",
+    category:$("pCat").value,type:$("pType").value,
+    price:pr,mrp:_num($("pMrp").value),inStock:$("pStock").value==="1",
+    isNew:$("pIsNew").checked,
+    sizes:$("pSizes").value.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean),
+    description:$("pDesc").value.trim(),
+    likeColor:_hexOk($("pLikeClr").value),newBadgeColor:_hexOk($("pNewClr").value),
+    image:mainImg,variants:cleanVars,updatedAt:Date.now()
+  };
+  const old=st.products.find(x=>x.id===id);
+  obj.createdAt=old?_num(old.createdAt)||Date.now():Date.now();
+  try{
+    await rtdb.ref("products/"+id).set(obj);
+    closeM("prodModal");_toast("Product Saved ✓");
+  }catch{_toast("Save fail! Firebase rules check karo")}
+};
+
+async function _delProduct(id,fromM=false){
+  if(!confirm("pakka delete karna hai?"))return;
+  try{
+    await rtdb.ref("products/"+id).remove();
+    if(fromM)closeM("prodModal");
+    _toast("Product Deleted");
+  }catch{_toast("Delete fail")}
+}
+
+/* Hisaab Kitab (Separate password: shafeeqss; NO Net Balance anywhere) */
+$("btnOpenHisaab").onclick=()=>{
+  if(st.hUnlocked){$("hisaabWrap").classList.remove("hidden");_loadHisaab(st.hDate)}
+  else{$("hPinInput").value="";$("hPinModal").classList.remove("hidden");setTimeout(()=>$("hPinInput").focus(),120)}
+};
+$("btnHPinSubmit").onclick=()=>{
+  if($("hPinInput").value===_HPIN){
+    st.hUnlocked=true;closeM("hPinModal");$("hisaabWrap").classList.remove("hidden");
+    $("hDate").value=st.hDate;_loadHisaab(st.hDate);_toast("Hisaab Unlocked ✓");
+  }else _toast("Galat Password!");
+};
+$("hPinInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnHPinSubmit").click()});
+$("btnLockHisaab").onclick=()=>{st.hUnlocked=false;$("hisaabWrap").classList.add("hidden");_toast("Hisaab Locked 🔒")};
+$("hDate").value=_today();
+$("hDateLbl").textContent=_fmtDate(_today());
+$("hDate").onchange=e=>{st.hDate=e.target.value||_today();$("hDateLbl").textContent=_fmtDate(st.hDate);_loadHisaab(st.hDate)};
+$("btnHToday").onclick=()=>{st.hDate=_today();$("hDate").value=st.hDate;$("hDateLbl").textContent=_fmtDate(st.hDate);_loadHisaab(st.hDate)};
+
+function _markDirty(d=true){st.hDirty=d;$("hStatus").textContent=d?"• Unsaved":"• Saved";$("hStatus").style.color=d?"#f7c948":"var(--ok)"}
+function _hTotals(){
+  const c=st.hData.cash||{};
+  let tc=0;_DENOMS.forEach(d=>tc+=d*_num(c[d]));
+  tc+=_num(c.coin)+_num(c.other);
+  const te=(st.hData.expenses||[]).reduce((a,x)=>a+_num(x.amount),0);
+  return {tc,te};
+}
+function _renderHisaab(){
+  $("hDateLbl").textContent=_fmtDate(st.hDate);
+  const c=st.hData.cash||{};
+  const rows=_DENOMS.map(d=>`<div class="h-row" id="hr_${d}"><span class="dn">₹${d} ×</span><input type="number" inputmode="numeric" min="0" value="${_num(c[d])||""}" placeholder="0" data-cd="${d}"><span class="lt">${_inr(d*_num(c[d]))}</span><button type="button" class="btn btn-dark btn-sm" onclick="focusHR('hr_${d}')">✏️</button></div>`).join("")+
+    `<div class="h-row" id="hr_coin"><span class="dn">Coin</span><input type="number" inputmode="numeric" min="0" value="${_num(c.coin)||""}" placeholder="₹" data-cd="coin"><span class="lt">${_inr(_num(c.coin))}</span><button type="button" class="btn btn-dark btn-sm" onclick="focusHR('hr_coin')">✏️</button></div>`+
+    `<div class="h-row" id="hr_other"><span class="dn">Other</span><input type="number" inputmode="numeric" min="0" value="${_num(c.other)||""}" placeholder="₹" data-cd="other"><span class="lt">${_inr(_num(c.other))}</span><button type="button" class="btn btn-dark btn-sm" onclick="focusHR('hr_other')">✏️</button></div>`;
+  $("hCashRows").innerHTML=rows;
+  $("hCashRows").querySelectorAll("input").forEach(inp=>{
+    inp.oninput=()=>{const k=inp.dataset.cd;st.hData.cash[k]=_num(inp.value);const lt=inp.parentElement.querySelector(".lt");lt.textContent=_inr(_DENOMS.includes(+k)?(+k*_num(inp.value)):_num(inp.value));_updHTot();_markDirty(true)};
+  });
+
+  $("hExpList").innerHTML=(st.hData.expenses||[]).map((x,i)=>`<div class="entry"><div><strong>${_esc(x.name)}</strong><div style="font-size:12px;color:#ff8994">${_inr(x.amount)}</div></div><div style="display:flex;gap:5px"><button class="btn btn-dark btn-sm" onclick="editExp(${i})">✏️</button><button class="btn btn-red btn-sm" onclick="delExp(${i})">🗑️</button></div></div>`).join("")||`<div style="font-size:12px;color:var(--mut);margin-top:8px">Koi kharcha nahi.</div>`;
+
+  $("hSalList").innerHTML=(st.hData.salesmen||[]).map((s,i)=>`<div class="entry"><div><strong>${_esc(s.name)}</strong><div style="font-size:11.5px;color:var(--mut)">In: ${_esc(s.joinTime||"-")} • Out: ${_esc(s.leaveTime||"Duty par")}</div></div><div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">${!s.leaveTime?`<button class="btn btn-red btn-sm" onclick="leaveSal(${i})">Leave</button>`:""}<button class="btn btn-dark btn-sm" onclick="editSal(${i})">✏️</button><button class="btn btn-red btn-sm" onclick="delSal(${i})">🗑️</button></div></div>`).join("")||`<div style="font-size:12px;color:var(--mut);margin-top:8px">Abhi koi salesman entry nahi.</div>`;
+
+  _updHTot();
+}
+function _updHTot(){const{tc,te}=_hTotals();$("kpiCash").textContent=_inr(tc);$("hGrandCash").textContent=_inr(tc);$("kpiExp").textContent=_inr(te);$("hTotalExp").textContent=_inr(te)}
+window.focusHR=id=>{const r=$(id);if(!r)return;r.classList.add("flash");r.querySelector("input").focus();setTimeout(()=>r.classList.remove("flash"),900)};
+
+function _addExpPair(nm,am){
+  if(!nm||am<=0){_toast("Naam aur paisa daalo");return}
+  st.hData.expenses.push({name:nm,amount:am});_markDirty(true);_renderHisaab();
+}
+$("btnAddExpSmart").onclick=()=>{
+  const v=$("hExpSmart").value.trim(),m=v.match(/^(.+?)\s*[-:=]\s*(\d+(?:\.\d+)?)$/);
+  if(!m){_toast("Format: Aa -200");return}
+  _addExpPair(m[1].trim(),_num(m[2]));$("hExpSmart").value="";
+};
+$("hExpSmart").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnAddExpSmart").click()});
+$("btnAddExp").onclick=()=>{_addExpPair($("hExpName").value.trim(),_num($("hExpAmt").value));$("hExpName").value="";$("hExpAmt").value=""};
+window.editExp=i=>{const x=st.hData.expenses[i];if(!x)return;$("exIdx").value=i;$("exName").value=x.name;$("exAmt").value=x.amount;$("expModal").classList.remove("hidden")};
+$("btnSaveExpE").onclick=()=>{const i=+$("exIdx").value;st.hData.expenses[i]={name:$("exName").value.trim()||"Item",amount:_num($("exAmt").value)};closeM("expModal");_markDirty(true);_renderHisaab()};
+window.delExp=i=>{st.hData.expenses.splice(i,1);_markDirty(true);_renderHisaab()};
+
+$("btnAddSal").onclick=()=>{const nm=$("hSalName").value.trim();if(!nm){_toast("Salesman naam daalo");return}st.hData.salesmen.push({name:nm,joinTime:_nowTime(),leaveTime:""});$("hSalName").value="";_markDirty(true);_renderHisaab()};
+$("hSalName").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnAddSal").click()});
+window.leaveSal=i=>{st.hData.salesmen[i].leaveTime=_nowTime();_markDirty(true);_renderHisaab()};
+window.editSal=i=>{const s=st.hData.salesmen[i];if(!s)return;$("saIdx").value=i;$("saName").value=s.name;$("saIn").value=s.joinTime||"";$("saOut").value=s.leaveTime||"";$("salModal").classList.remove("hidden")};
+$("btnSaveSalE").onclick=()=>{const i=+$("saIdx").value;st.hData.salesmen[i]={name:$("saName").value.trim()||"Staff",joinTime:$("saIn").value.trim(),leaveTime:$("saOut").value.trim()};closeM("salModal");_markDirty(true);_renderHisaab()};
+window.delSal=i=>{st.hData.salesmen.splice(i,1);_markDirty(true);_renderHisaab()};
+
+async function _loadHisaab(dk){
+  try{
+    const sn=await rtdb.ref("hisaab/"+dk).once("value"),v=sn.val();
+    st.hData=v?{cash:{500:0,200:0,100:0,50:0,20:0,10:0,coin:0,other:0,...(v.cash||{})},expenses:Array.isArray(v.expenses)?v.expenses:[],salesmen:Array.isArray(v.salesmen)?v.salesmen:[]}:{cash:{500:0,200:0,100:0,50:0,20:0,10:0,coin:0,other:0},expenses:[],salesmen:[]};
+    _markDirty(false);_renderHisaab();
+  }catch{_toast("Hisaab load fail")}
+}
+$("btnSaveHisaab").onclick=async()=>{
+  const{tc,te}=_hTotals();
+  try{
+    await rtdb.ref("hisaab/"+st.hDate).set({date:st.hDate,cash:st.hData.cash,totalCash:tc,expenses:st.hData.expenses,totalExpense:te,salesmen:st.hData.salesmen,updatedAt:Date.now()});
+    _markDirty(false);_toast("Hisaab Saved ✓");
+  }catch{_toast("Save fail! Firebase rules check karo")}
+};
+rtdb.ref("hisaab").on("value",sn=>{
+  const ks=Object.keys(sn.val()||{}).sort().reverse().slice(0,12);
+  $("hSavedDates").innerHTML=ks.map(k=>`<button class="chip${k===st.hDate?" active":""}" onclick="jumpHDate('${k}')">${_fmtDate(k)}</button>`).join("");
+});
+window.jumpHDate=k=>{st.hDate=k;$("hDate").value=k;_loadHisaab(k)};
+
+function _drawMsLogoCanvas(cx,x,y,r){
+  cx.save();cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.fillStyle="#060608";cx.fill();
+  const g=cx.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,"#fff0a6");g.addColorStop(.5,"#d4af37");g.addColorStop(1,"#966c12");
+  cx.lineWidth=3.5;cx.strokeStyle=g;cx.stroke();
+  cx.fillStyle=g;cx.font=`900 ${Math.round(r*.78)}px Georgia,serif`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText("MS",x,y-r*.12);
+  cx.font=`700 ${Math.round(r*.24)}px Arial,sans-serif`;cx.fillText("MY STYLE",x,y+r*.42);
+  cx.restore();
+}
+function _buildHisaabCanvas(){
+  const{tc,te}=_hTotals(),ex=st.hData.expenses||[],sm=st.hData.salesmen||[],
+    W=800,H=520+ex.length*30+sm.length*30+110,cv=document.createElement("canvas");
+  cv.width=W;cv.height=H;const cx=cv.getContext("2d");
+  cx.fillStyle="#070709";cx.fillRect(0,0,W,H);
+  cx.strokeStyle="#d4af37";cx.lineWidth=4;cx.strokeRect(14,14,W-28,H-28);
+  _drawMsLogoCanvas(cx,86,84,48);
+  cx.fillStyle="#f7e38c";cx.font="900 32px Georgia,serif";cx.fillText(st.settings.shopName||_DEF_SHOP,152,72);
+  cx.fillStyle="#b8ad94";cx.font="700 18px Arial,sans-serif";cx.fillText("HISAAB KITAB  •  "+_fmtDate(st.hDate),152,106);
+
+  /* Two strictly separate KPI boxes — NO Net Balance */
+  cx.fillStyle="#18150b";cx.fillRect(36,154,352,96);cx.strokeStyle="#d4af37";cx.lineWidth=2.5;cx.strokeRect(36,154,352,96);
+  cx.fillStyle="#b8ad94";cx.font="700 15px Arial,sans-serif";cx.fillText("CASH TOTAL",58,184);
+  cx.fillStyle="#f7e38c";cx.font="900 38px Arial,sans-serif";cx.fillText(_inr(tc),58,230);
+
+  cx.fillStyle="#1a0e10";cx.fillRect(412,154,352,96);cx.strokeStyle="#ff5c6c";cx.lineWidth=2.5;cx.strokeRect(412,154,352,96);
+  cx.fillStyle="#b8ad94";cx.font="700 15px Arial,sans-serif";cx.fillText("TOTAL KHARCHA",434,184);
+  cx.fillStyle="#ff8994";cx.font="900 38px Arial,sans-serif";cx.fillText(_inr(te),434,230);
+
+  let y=288;cx.fillStyle="#f7e38c";cx.font="800 20px Arial,sans-serif";cx.fillText("1. CASH BREAKDOWN",38,y);y+=14;
+  cx.fillStyle="#121218";cx.fillRect(36,y,W-72,170);cx.strokeStyle="rgba(212,175,55,.45)";cx.lineWidth=1.5;cx.strokeRect(36,y,W-72,170);
+  const c=st.hData.cash||{},items=[..._DENOMS.map(d=>[`₹${d} × ${_num(c[d])}`,_inr(d*_num(c[d]))]),["Coin",_inr(_num(c.coin))],["Other",_inr(_num(c.other))]];
+  cx.font="700 16px Arial,sans-serif";
+  items.forEach((it,i)=>{
+    const col=i<4?0:1,row=i%4,px=56+col*360,py=y+34+row*34;
+    cx.fillStyle="#d8cfb8";cx.fillText(it[0],px,py);
+    cx.fillStyle="#fff";cx.textAlign="right";cx.fillText(it[1],px+305,py);cx.textAlign="left";
+  });
+  y+=204;
+  cx.fillStyle="#ff8994";cx.font="800 20px Arial,sans-serif";cx.fillText("2. AAJ KA KHARCHA ("+_inr(te)+")",38,y);y+=28;
+  cx.font="600 16px Arial,sans-serif";
+  if(!ex.length){cx.fillStyle="#9b927f";cx.fillText("Koi kharcha nahi",54,y);y+=28}
+  else ex.forEach(x=>{cx.fillStyle="#f6f0e1";cx.fillText("• "+x.name,54,y);cx.textAlign="right";cx.fillStyle="#ff8994";cx.fillText(_inr(x.amount),W-56,y);cx.textAlign="left";y+=30});
+
+  y+=18;cx.fillStyle="#f7e38c";cx.font="800 20px Arial,sans-serif";cx.fillText("3. SALESMAN ATTENDANCE",38,y);y+=28;
+  cx.font="600 16px Arial,sans-serif";
+  if(!sm.length){cx.fillStyle="#9b927f";cx.fillText("Koi entry nahi",54,y);y+=28}
+  else sm.forEach(s=>{cx.fillStyle="#f6f0e1";cx.fillText(`• ${s.name}  (In: ${s.joinTime||"-"} | Out: ${s.leaveTime||"Duty"})`,54,y);y+=30});
+
+  cx.fillStyle="#8a816e";cx.font="600 13px Arial,sans-serif";cx.textAlign="center";
+  cx.fillText("© 2023 Shafeeq SS  •  "+new Date().toLocaleString("en-IN"),W/2,H-28);
+  return cv;
+}
+function _hCanvasBlob(){return new Promise(res=>_buildHisaabCanvas().toBlob(res,"image/png"))}
+function _dlBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+$("btnDownHisaab").onclick=async()=>{const b=await _hCanvasBlob();if(b){_dlBlob(b,`hisaab-${st.hDate}.png`);_toast("Photo Downloaded ✓")}};
+$("btnShareHisaab").onclick=async()=>{
+  const{tc,te}=_hTotals(),txt=`*${st.settings.shopName||_DEF_SHOP} — Hisaab (${_fmtDate(st.hDate)})*\nCash Total: ${_inr(tc)}\nTotal Kharcha: ${_inr(te)}`;
+  const b=await _hCanvasBlob();
+  if(b&&navigator.canShare){
+    const f=new File([b],`hisaab-${st.hDate}.png`,{type:"image/png"});
+    if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:txt});return}catch{}}
+  }
+  if(b)_dlBlob(b,`hisaab-${st.hDate}.png`);
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,"_blank");
+};
+
+/* Bills (Firestore bills) */
+$("btnOpenBills").onclick=()=>{$("billsWrap").classList.toggle("hidden");_loadBills()};
+$("tabNewBill").onclick=()=>{$("billNewPane").classList.remove("hidden");$("billAllPane").classList.add("hidden");$("tabNewBill").className="btn btn-gold btn-sm";$("tabAllBills").className="btn btn-dark btn-sm"};
+$("tabAllBills").onclick=()=>{$("billNewPane").classList.add("hidden");$("billAllPane").classList.remove("hidden");$("tabAllBills").className="btn btn-gold btn-sm";$("tabNewBill").className="btn btn-dark btn-sm";_loadBills()};
+const _updBillBal=()=>{const t=_num($("bTotal").value),a=_num($("bAdv").value);$("bBal").value=Math.max(0,t-a)};
+$("bTotal").oninput=_updBillBal;$("bAdv").oninput=_updBillBal;
+$("btnSaveBill").onclick=async()=>{
+  const tot=_num($("bTotal").value),adv=_num($("bAdv").value),nm=$("bCust").value.trim();
+  if(!nm||tot<=0){_toast("Customer aur total daalo");return}
+  const bill={customer:nm,phone:_cPhone($("bPhone").value),item:$("bItem").value.trim()||"Footwear",meta:$("bMeta").value.trim(),total:tot,paid:adv,balance:Math.max(0,tot-adv),date:_today(),createdAt:Date.now()};
+  try{
+    const ref=await db.collection("bills").add(bill);
+    bill.id=ref.id;_openInv(bill);$("bCust").value="";$("bPhone").value="";$("bItem").value="";$("bMeta").value="";$("bTotal").value="0";$("bAdv").value="0";_updBillBal();_toast("Bill Saved ✓");
+  }catch{_toast("Bill save fail")}
+};
+async function _loadBills(){
+  try{const sn=await db.collection("bills").orderBy("createdAt","desc").limit(80).get();st.bills=sn.docs.map(d=>({id:d.id,...d.data()}));_renderBills()}catch{}
+}
+function _renderBills(){
+  const q=($("bSearch").value||"").toLowerCase(),f=$("bFilter").value;
+  const arr=st.bills.filter(b=>{
+    if(f==="pending"&&_num(b.balance)<=0)return false;
+    if(f==="paid"&&_num(b.balance)>0)return false;
+    if(q&&![b.customer,b.phone,b.item].join(" ").toLowerCase().includes(q))return false;
+    return true;
+  });
+  $("billsList").innerHTML=arr.map(b=>`<div class="bill-card${_num(b.balance)>0?" pend":""}">
+    <div style="display:flex;justify-content:space-between;gap:8px"><strong>${_esc(b.customer)}</strong><span style="font-size:12px;color:${_num(b.balance)>0?"#ff8994":"var(--ok)"}">${_num(b.balance)>0?"Balance: "+_inr(b.balance):"PAID"}</span></div>
+    <div style="font-size:12px;color:var(--mut);margin:3px 0">${_esc(b.item)} • ${_esc(b.meta||"")} • Total: ${_inr(b.total)} • Paid: ${_inr(b.paid)}</div>
+    <div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-dark btn-sm" onclick="viewBill('${b.id}')">Invoice</button><button class="btn btn-gold btn-sm" onclick="openBal('${b.id}')">Update Balance</button></div>
+  </div>`).join("")||`<div style="font-size:12px;color:var(--mut);margin-top:8px">Koi bill nahi.</div>`;
+}
+$("bSearch").oninput=_renderBills;$("bFilter").onchange=_renderBills;
+window.viewBill=id=>{const b=st.bills.find(x=>x.id===id);if(b)_openInv(b)};
+window.openBal=id=>{const b=st.bills.find(x=>x.id===id);if(!b)return;$("blId").value=id;$("blTot").value=_inr(b.total);$("blPaid").value=_num(b.paid);$("balModal").classList.remove("hidden")};
+$("btnSaveBal").onclick=async()=>{
+  const id=$("blId").value,b=st.bills.find(x=>x.id===id);if(!b)return;
+  const paid=_num($("blPaid").value),bal=Math.max(0,_num(b.total)-paid);
+  try{await db.collection("bills").doc(id).update({paid,balance:bal});closeM("balModal");_loadBills();_toast("Balance Updated ✓")}catch{_toast("Update fail")}
+};
+function _openInv(b){
+  st.curInv=b;
+  $("invPrintArea").innerHTML=`<div class="inv-paper">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #d4af37;padding-bottom:8px">
+      <div><h2>${_esc(st.settings.shopName||_DEF_SHOP)}</h2><div style="font-size:11px;color:#555">${_esc(st.settings.address||"")} • ${_getCall()}</div></div>
+      <div style="text-align:right;font-size:12px"><strong>INVOICE</strong><div>${_fmtDate(b.date||_today())}</div></div>
+    </div>
+    <p style="font-size:13px;margin:8px 0"><strong>Customer:</strong> ${_esc(b.customer)} ${b.phone?"("+_esc(b.phone)+")":""}</p>
+    <table><tr><th>Item</th><th>Details</th><th>Total</th></tr><tr><td>${_esc(b.item)}</td><td>${_esc(b.meta||"-")}</td><td>${_inr(b.total)}</td></tr></table>
+    <div style="text-align:right;font-size:13.5px"><div>Paid / Advance: <strong>${_inr(b.paid)}</strong></div><div style="color:${_num(b.balance)>0?"#c62828":"#1b5e20"};font-size:16px"><strong>Balance: ${_inr(b.balance)}</strong></div></div>
+    <div style="margin-top:12px;text-align:center;font-size:11px;color:#666">Thank you for shopping! • © 2023 Shafeeq SS</div>
+  </div>`;
+  $("invModal").classList.remove("hidden");
+}
+$("btnInvWa").onclick=()=>{
+  const b=st.curInv;if(!b)return;
+  const txt=`*${st.settings.shopName||_DEF_SHOP} Invoice*\nCustomer: ${b.customer}\nItem: ${b.item}\nTotal: ${_inr(b.total)}\nPaid: ${_inr(b.paid)}\nBalance: ${_inr(b.balance)}`;
+  window.open(`https://wa.me/${b.phone||""}?text=${encodeURIComponent(txt)}`,"_blank");
+};
+$("btnInvPng").onclick=()=>{
+  const b=st.curInv;if(!b)return;
+  const cv=document.createElement("canvas");cv.width=640;cv.height=430;const cx=cv.getContext("2d");
+  cx.fillStyle="#070709";cx.fillRect(0,0,640,430);cx.strokeStyle="#d4af37";cx.lineWidth=4;cx.strokeRect(14,14,612,402);
+  _drawMsLogoCanvas(cx,74,74,40);
+  cx.fillStyle="#f7e38c";cx.font="900 26px Georgia,serif";cx.fillText(st.settings.shopName||_DEF_SHOP,130,68);
+  cx.fillStyle="#b8ad94";cx.font="600 14px Arial,sans-serif";cx.fillText("INVOICE • "+_fmtDate(b.date||_today()),130,94);
+  cx.fillStyle="#fff";cx.font="700 18px Arial,sans-serif";cx.fillText("Customer: "+b.customer,38,162);
+  cx.font="600 16px Arial,sans-serif";cx.fillStyle="#d8cfb8";cx.fillText("Item: "+b.item+" ("+(b.meta||"-")+")",38,198);
+  cx.fillStyle="#f7e38c";cx.font="800 22px Arial,sans-serif";cx.fillText("Total: "+_inr(b.total),38,256);
+  cx.fillStyle="#6af0b2";cx.fillText("Paid: "+_inr(b.paid),38,292);
+  cx.fillStyle=_num(b.balance)>0?"#ff808e":"#6af0b2";cx.fillText("Balance: "+_inr(b.balance),38,328);
+  cx.fillStyle="#8a816e";cx.font="600 12px Arial,sans-serif";cx.textAlign="center";cx.fillText("© 2023 Shafeeq SS • "+_SITE_URL,320,388);
+  cv.toBlob(bl=>{if(bl)_dlBlob(bl,`invoice-${Date.now()}.png`);_toast("Invoice PNG Downloaded ✓")},"image/png");
+};
+
+/* Live Firebase Sync (Preserves all existing data & one-time Firestore->RTDB migration) */
+rtdb.ref("settings/shop").on("value",sn=>{
+  const v=sn.val();
+  if(v){st.settings={...st.settings,...v};_applySettings()}
+  else db.collection("settings").doc("shop").get().then(d=>{if(d.exists){st.settings={...st.settings,...d.data()}};_applySettings()}).catch(()=>_applySettings());
+});
+rtdb.ref("likes").on("value",sn=>{
+  st.likes=sn.val()||{};_renderProducts();if(st.admin&&!$("likedBoard").classList.contains("hidden"))_renderLikedBoard();
+});
+rtdb.ref("products").on("value",async sn=>{
+  const val=sn.val();
+  if(val){st.products=Object.entries(val).map(([id,p])=>({id,...p}));_renderProducts();if(st.admin&&!$("likedBoard").classList.contains("hidden"))_renderLikedBoard();return}
+  try{
+    const mg=await rtdb.ref("meta/productsMigratedFromFirestore").once("value");
+    if(!mg.val()){
+      const fsn=await db.collection("products").get();
+      if(!fsn.empty){
+        const batch={};fsn.forEach(d=>batch[d.id]=d.data());
+        await rtdb.ref("products").set(batch);
+      }
+      await rtdb.ref("meta/productsMigratedFromFirestore").set(true);
+    }else{st.products=[];_renderProducts()}
+  }catch{st.products=[];_renderProducts()}
+});
+_applySettings();
+})();
+</script>
+</body>
+</html>
